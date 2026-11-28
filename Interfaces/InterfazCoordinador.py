@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
-
+from .Componentes.BotonRedondeado import BotonRedondeado
+from .Componentes.TarjetaRedondeada import TarjetaRedondeada
+from .Componentes.FigurasSuaves import crearFiguraSuave
 
 class InterfazCoordinador:
 
@@ -13,12 +15,16 @@ class InterfazCoordinador:
         self.ventana.minsize(900, 550)
         self.ventana.configure(bg="#F1F5F9")
 
-        # Colores de la interfaz
-        self.azulOscuro = "#172B46"
-        self.azulClaro = "#315D8C"
-        self.fondo = "#F1F5F9"
+        self.verdeOscuro = "#123D40"
+        self.verdeClaro = "#25877D"
+        self.verdeSuave = "#DDF1EB"
+        self.fondo = "#F4F8F7"
         self.blanco = "#FFFFFF"
-        self.texto = "#172B46"
+        self.texto = "#123D40"
+        self.textoSecundario = "#475569"
+        self.borde = "#D4E4E0"
+
+        self.ventana.configure(bg=self.fondo)
 
         self.crearMenuLateral()
         self.crearPanelPrincipal()
@@ -27,18 +33,18 @@ class InterfazCoordinador:
     def crearMenuLateral(self):
         self.menuLateral = tk.Frame(
             self.ventana,
-            bg=self.azulOscuro,
+            bg=self.verdeOscuro,
             width=250
         )
 
-        self.menuLateral.pack(side="left", fill="y")
+        self.menuLateral.pack(side="right", fill="y")
         self.menuLateral.pack_propagate(False)
 
         tk.Label(
             self.menuLateral,
             text="ClassPlaner",
             font=("Segoe UI", 24, "bold"),
-            bg=self.azulOscuro,
+            bg=self.verdeOscuro,
             fg=self.blanco
         ).pack(pady=(25, 0))
 
@@ -46,13 +52,14 @@ class InterfazCoordinador:
             self.menuLateral,
             text="GESTIÓN DE HORARIOS",
             font=("Segoe UI", 10),
-            bg=self.azulOscuro,
-            fg="#A9BFD6"
+            bg=self.verdeOscuro,
+            fg="#B6DAD4"
         ).pack(pady=(0, 25))
 
-        ttk.Separator(
+        tk.Frame(
             self.menuLateral,
-            orient="horizontal"
+            bg="#54807D",
+            height=1
         ).pack(fill="x", padx=20, pady=10)
 
         opciones = [
@@ -71,118 +78,120 @@ class InterfazCoordinador:
         for icono, texto, comando in opciones:
             self.crearBotonMenu(icono, texto, comando)
 
-        tk.Button(
+        BotonRedondeado(
             self.menuLateral,
-            text="Cerrar sesión",
-            command=self.cerrarSesion,
-            bg="#3B4D64",
-            fg=self.blanco,
-            font=("Segoe UI Semibold", 11),
-            relief="flat",
-            cursor="hand2"
+            texto="↪    Cerrar sesión",
+            comando=self.cerrarSesion,
+            colorFondo="#205B59",
+            colorHover=self.verdeClaro,
+            colorTexto=self.blanco,
+            radio=18,
+            alto=40,
+            alineacion="center"
         ).pack(side="bottom", fill="x", padx=15, pady=20)
 
     def crearBotonMenu(self, icono, texto, comando):
 
-        boton = tk.Button(
+        boton = BotonRedondeado(
             self.menuLateral,
-            text=f"{icono}    {texto}",
-            command=lambda: self.seleccionarOpcion(texto, comando),
-            font=("Segoe UI Semibold", 11),
-            bg=self.azulOscuro,
-            fg=self.blanco,
-            activebackground=self.azulClaro,
-            activeforeground=self.blanco,
-            relief="flat",
-            bd=0,
-            anchor="w",
-            padx=15,
-            pady=8,
-            cursor="hand2"
+            texto=f"{icono}    {texto}",
+            comando=lambda: self.seleccionarOpcion(texto, comando),
+            colorFondo=self.verdeOscuro,
+            colorHover=self.verdeClaro,
+            colorTexto=self.blanco,
+            radio=18,
+            alto=40,
+            alineacion="w"
         )
 
         boton.pack(fill="x", padx=12, pady=3)
 
         self.botonesMenu[texto] = boton
 
-        boton.bind(
-            "<Enter>",
-            lambda evento: boton.config(bg=self.azulClaro)
-        )
-
-        boton.bind(
-            "<Leave>",
-            lambda evento: boton.config(
-                bg=self.azulClaro if self.opcionActiva == texto
-                else self.azulOscuro
-            )
-        )
-
         if texto == self.opcionActiva:
-            boton.config(bg=self.azulClaro)
+            boton.seleccionar(True)
 
     def crearPanelPrincipal(self):
-        self.panelPrincipal = tk.Frame(
-            self.ventana,
-            bg=self.fondo
-        )
 
-        self.panelPrincipal.pack(
-            side="right",
-            fill="both",
-            expand=True
-        )
+            self.panelPrincipal = tk.Frame(
+                self.ventana,
+                bg=self.fondo
+            )
 
-        self.encabezado = tk.Frame(
-            self.panelPrincipal,
-            bg=self.blanco,
-            height=65
-        )
+            self.panelPrincipal.pack(
+                side="left",
+                fill="both",
+                expand=True
+            )
 
-        self.encabezado.pack(fill="x")
-        self.encabezado.pack_propagate(False)
+            self.encabezado = tk.Frame(
+                self.panelPrincipal,
+                bg=self.verdeClaro,
+                height=65
+            )
 
-        self.tituloSeccion = tk.Label(
-            self.encabezado,
-            text="Panel del coordinador",
-            font=("Segoe UI Semibold", 16, "bold"),
-            bg=self.blanco,
-            fg=self.texto
-        )
+            self.encabezado.pack(fill="x")
+            self.encabezado.pack_propagate(False)
 
-        self.tituloSeccion.pack(side="left", padx=25)
+            self.tituloSeccion = tk.Label(
+                self.encabezado,
+                text="Panel del coordinador",
+                font=("Segoe UI Semibold", 16, "bold"),
+                bg=self.verdeClaro,
+                fg=self.blanco
+            )
 
-        tk.Label(
-            self.encabezado,
-            text="👤",
-            font=("Segoe UI Symbol", 17),
-            bg="#E1EAF5",
-            fg=self.azulClaro,
-            padx=10,
-            pady=5
-        ).pack(side="right", padx=20)
+            self.tituloSeccion.pack(side="left", padx=25)
 
-        self.contenido = tk.Frame(
-            self.panelPrincipal,
-            bg=self.fondo
-        )
+            iconoPerfil = tk.Canvas(
+                self.encabezado,
+                width=42,
+                height=42,
+                bg=self.verdeClaro,
+                highlightthickness=0,
+                bd=0
+            )
 
-        self.contenido.pack(
-            fill="both",
-            expand=True,
-            padx=25,
-            pady=25
-        )
+            iconoPerfil.pack(side="right", padx=20)
+
+            self.imagenPerfil = crearFiguraSuave(
+                ancho=42,
+                alto=42,
+                radio=21,
+                colorFondo=self.verdeSuave
+            )
+
+            iconoPerfil.create_image(
+                0, 0,
+                image=self.imagenPerfil,
+                anchor="nw"
+            )
+
+            iconoPerfil.create_text(
+                21, 21,
+                text="👤",
+                font=("Segoe UI Symbol", 17),
+                fill=self.verdeClaro
+            )
+
+            self.contenido = tk.Frame(
+                self.panelPrincipal,
+                bg=self.fondo
+            )
+
+            self.contenido.pack(
+                fill="both",
+                expand=True,
+                padx=25,
+                pady=25
+            )
 
     def seleccionarOpcion(self, texto, comando):
 
         self.opcionActiva = texto
 
         for nombre, boton in self.botonesMenu.items():
-            if nombre == texto:
-                boton.config(bg=self.azulClaro)
-            else:
-                boton.config(bg=self.azulOscuro)
+            boton.seleccionar(nombre == texto)
 
         comando()
 
@@ -257,12 +266,18 @@ class InterfazCoordinador:
             "Horarios": "▦"
         }
 
-        tarjeta = tk.Frame(
+        tarjeta = TarjetaRedondeada(
             contenedor,
-            bg=self.blanco,
-            height=105,
-            highlightbackground="#DCE3EB",
-            highlightthickness=1
+            titulo=titulo,
+            cantidad=cantidad,
+            icono=iconos.get(titulo, ""),
+            colorFondo=self.blanco,
+            colorBorde=self.borde,
+            colorPrincipal=self.verdeClaro,
+            colorSuave=self.verdeSuave,
+            colorTexto=self.textoSecundario,
+            radio=18,
+            alto=105
         )
 
         tarjeta.pack(
@@ -272,36 +287,7 @@ class InterfazCoordinador:
             padx=5
         )
 
-        tarjeta.pack_propagate(False)
-
-        encabezado = tk.Frame(tarjeta, bg=self.blanco)
-        encabezado.pack(fill="x", padx=15, pady=(12, 0))
-
-        tk.Label(
-            encabezado,
-            text=titulo,
-            font=("Segoe UI Semibold", 11),
-            bg=self.blanco,
-            fg="#475569"
-        ).pack(side="left")
-
-        tk.Label(
-            encabezado,
-            text=iconos.get(titulo, ""),
-            font=("Segoe UI Symbol", 16),
-            bg="#E8F0FA",
-            fg=self.azulClaro,
-            padx=8,
-            pady=2
-        ).pack(side="right")
-
-        tk.Label(
-            tarjeta,
-            text=cantidad,
-            font=("Segoe UI Semibold", 26, "bold"),
-            bg=self.blanco,
-            fg=self.azulClaro
-        ).pack(anchor="w", padx=15)
+        return tarjeta
 
     def crearAccesoRapido(self, texto, comando):
 
@@ -311,49 +297,31 @@ class InterfazCoordinador:
             "Consultar horarios": "Visualizar horarios"
         }
 
-        marco = tk.Frame(
+        iconos = {
+            "Registrar datos académicos": "▤",
+            "Generar un nuevo horario": "⊞",
+            "Consultar horarios": "▦"
+        }
+
+        boton = BotonRedondeado(
             self.contenido,
-            bg=self.blanco,
-            highlightbackground="#DCE3EB",
-            highlightthickness=1
+            texto=texto,
+            comando=lambda: self.seleccionarOpcion(
+                opciones[texto], comando
+            ),
+            colorFondo=self.blanco,
+            colorHover=self.verdeSuave,
+            colorTexto=self.texto,
+            colorBorde=self.borde,
+            mostrarFlecha=True,
+            colorFlecha=self.verdeClaro,
+            icono=iconos.get(texto, ""),
+            radio=18,
+            alto=48,
+            alineacion="w"
         )
 
-        marco.pack(fill="x", pady=4)
-
-        accion = lambda: self.seleccionarOpcion(
-            opciones[texto], comando
-        )
-
-        boton = tk.Button(
-            marco,
-            text=texto,
-            command=accion,
-            font=("Segoe UI Semibold", 11),
-            bg=self.blanco,
-            fg=self.texto,
-            activebackground="#E8F0FA",
-            relief="flat",
-            anchor="w",
-            padx=15,
-            pady=10,
-            cursor="hand2"
-        )
-
-        boton.pack(side="left", fill="both", expand=True)
-
-        flecha = tk.Button(
-            marco,
-            text="❯",
-            command=accion,
-            font=("Segoe UI Symbol", 12),
-            bg=self.blanco,
-            fg="#64748B",
-            relief="flat",
-            cursor="hand2",
-            padx=15
-        )
-
-        flecha.pack(side="right", fill="y")
+        boton.pack(fill="x", pady=5)
 
     def mostrarSeccion(self, titulo):
         self.limpiarContenido()
