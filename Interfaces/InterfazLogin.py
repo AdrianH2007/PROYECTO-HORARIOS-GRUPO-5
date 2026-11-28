@@ -1,8 +1,21 @@
+import os
 import tkinter as tk
 from tkinter import messagebox
+from PIL import Image, ImageDraw, ImageTk
 from Persistencia import GestorUsuario
 from .Componentes.BotonRedondeado import BotonRedondeado
 from .Componentes.FigurasSuaves import crearFiguraSuave
+
+
+def crear_circulo_suave(diametro, color):
+    """Genera un círculo con antialiasing (bordes suaves) usando PIL."""
+    escala = 4
+    d = max(1, int(diametro))
+    img = Image.new("RGBA", (d * escala, d * escala), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw.ellipse((0, 0, d * escala - 1, d * escala - 1), fill=color)
+    img = img.resize((d, d), Image.Resampling.LANCZOS)
+    return ImageTk.PhotoImage(img)
 
 
 class CampoEntradaRedondeado(tk.Canvas):
@@ -98,17 +111,15 @@ class CampoEntradaRedondeado(tk.Canvas):
         x_fin_entry = ancho - 14
         if self.es_password:
             x_fin_entry = ancho - 42
-            icono_ojo = "👁"
             self.create_text(
                 ancho - 22,
                 alto / 2,
-                text=icono_ojo,
+                text="👁",
                 fill="#25877D",
                 font=("Segoe UI Symbol", 13),
                 tags="btn_ojo",
             )
             if not self.mostrando_password and not self._esta_vacio():
-                # Línea diagonal sutil sobre el ojo cuando está oculta
                 self.create_line(
                     ancho - 29,
                     alto / 2 + 6,
@@ -174,14 +185,15 @@ class CampoEntradaRedondeado(tk.Canvas):
 
 
 class InterfazLogin:
+    RUTA_LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo classplaner.png")
 
     def __init__(self, ventana, al_iniciar_sesion=None):
         self.ventana = ventana
         self.al_iniciar_sesion = al_iniciar_sesion
 
         self.ventana.title("ClassPlaner - Iniciar sesión")
-        self.ventana.geometry("980x580")
-        self.ventana.minsize(860, 520)
+        self.ventana.geometry("980x620")
+        self.ventana.minsize(860, 560)
 
         self.verdeOscuro = "#123D40"
         self.verdeClaro = "#25877D"
@@ -193,10 +205,30 @@ class InterfazLogin:
 
         self.ventana.configure(bg=self.fondoDerecho)
 
-        # Carga las cuentas desde Datos/cuentasUsuario.json
-        GestorUsuario.cargarInstancias()
+        self.imgCirculoIzqSup = None
+        self.imgCirculoIzqInf = None
+        self.imgCirculoDerSup = None
+        self.imgLogoPersonalizado = None
 
+        GestorUsuario.cargarInstancias()
         self._construir_interfaz()
+
+    def _cargar_logo_personalizado(self, max_ancho=130, max_alto=130):
+        """Carga logo.png o logo.jpg si existe, manteniendo su proporción."""
+        rutas_posibles = [
+            self.RUTA_LOGO,
+            os.path.splitext(self.RUTA_LOGO)[0] + ".jpg",
+            os.path.splitext(self.RUTA_LOGO)[0] + ".jpeg",
+        ]
+        for ruta in rutas_posibles:
+            if os.path.exists(ruta):
+                try:
+                    img = Image.open(ruta).convert("RGBA")
+                    img.thumbnail((max_ancho, max_alto), Image.Resampling.LANCZOS)
+                    return ImageTk.PhotoImage(img)
+                except Exception:
+                    return None
+        return None
 
     def _construir_interfaz(self):
         self.contenedor = tk.Frame(self.ventana, bg=self.fondoDerecho)
@@ -212,7 +244,7 @@ class InterfazLogin:
         self.panelIzquierdo.place(relx=0, rely=0, relwidth=0.42, relheight=1.0)
         self.panelIzquierdo.bind("<Configure>", self._dibujar_panel_izquierdo)
 
-        # Panel derecho (Formulario) - 58% del ancho
+        # Panel derecho (Logo superior + Formulario) - 58% del ancho
         self.panelDerecho = tk.Canvas(
             self.contenedor,
             bg=self.fondoDerecho,
@@ -222,9 +254,20 @@ class InterfazLogin:
         self.panelDerecho.place(relx=0.42, rely=0, relwidth=0.58, relheight=1.0)
         self.panelDerecho.bind("<Configure>", self._dibujar_panel_derecho)
 
-        # Contenedor centrado para los controles del formulario derecho
+        # Label dedicado para el logo en la parte superior derecha (siempre visible encima del fondo)
+        self.imgLogoPersonalizado = self._cargar_logo_personalizado(max_ancho=330, max_alto=330)
+        if self.imgLogoPersonalizado is not None:
+            self.lblLogo = tk.Label(
+                self.panelDerecho,
+                image=self.imgLogoPersonalizado,
+                bg=self.fondoDerecho,
+                bd=0,
+            )
+            self.lblLogo.place(relx=0.5, rely=0.15, anchor="center")
+
+        # Contenedor del formulario debajo del logo
         self.frameForm = tk.Frame(self.panelDerecho, bg=self.fondoDerecho)
-        self.frameForm.place(relx=0.5, rely=0.48, anchor="center", width=390)
+        self.frameForm.place(relx=0.5, rely=0.57, anchor="center", width=390)
 
         tk.Label(
             self.frameForm,
@@ -240,7 +283,7 @@ class InterfazLogin:
             font=("Segoe UI", 10),
             bg=self.fondoDerecho,
             fg=self.textoSecundario,
-        ).pack(anchor="w", pady=(4, 24))
+        ).pack(anchor="w", pady=(4, 22))
 
         # Campo Usuario
         tk.Label(
@@ -263,7 +306,7 @@ class InterfazLogin:
             alto=46,
             al_enter=self._ir_a_password,
         )
-        self.campoUsuario.pack(fill="x", pady=(0, 16))
+        self.campoUsuario.pack(fill="x", pady=(0, 15))
 
         # Campo Contraseña
         tk.Label(
@@ -286,7 +329,7 @@ class InterfazLogin:
             alto=46,
             al_enter=self.iniciar_sesion,
         )
-        self.campoPassword.pack(fill="x", pady=(0, 26))
+        self.campoPassword.pack(fill="x", pady=(0, 24))
 
         # Botón Iniciar sesión
         self.btnIngresar = BotonRedondeado(
@@ -302,15 +345,6 @@ class InterfazLogin:
         )
         self.btnIngresar.pack(fill="x")
 
-        # Pie de página inferior derecho
-        tk.Label(
-            self.panelDerecho,
-            text="Sistema de gestión académica",
-            font=("Segoe UI", 9),
-            bg=self.fondoDerecho,
-            fg="#94A3B8",
-        ).place(relx=0.5, rely=0.93, anchor="center")
-
     def _dibujar_panel_izquierdo(self, evento=None):
         c = self.panelIzquierdo
         c.delete("all")
@@ -319,68 +353,51 @@ class InterfazLogin:
         if w <= 2 or h <= 2:
             return
 
-        # Círculos decorativos translúcidos (superior derecho e inferior izquierdo)
-        c.create_oval(w - 115, -75, w + 115, 155, fill="#194B4E", outline="")
-        c.create_oval(-95, h - 180, 155, h + 70, fill="#194B4E", outline="")
+        # Círculos decorativos suaves
+        self.imgCirculoIzqSup = crear_circulo_suave(210, "#194B4E")
+        self.imgCirculoIzqInf = crear_circulo_suave(240, "#194B4E")
+
+        c.create_image(w - 105, -75, image=self.imgCirculoIzqSup, anchor="nw")
+        c.create_image(-95, h - 170, image=self.imgCirculoIzqInf, anchor="nw")
 
         cx = w / 2
         cy = h / 2
 
-        # Cuadro redondeado con icono de calendario
-        self.imgBadge = crearFiguraSuave(
-            ancho=76,
-            alto=76,
-            radio=20,
-            colorFondo=self.verdeClaro,
-        )
-        c.create_image(cx - 38, cy - 155, image=self.imgBadge, anchor="nw")
+        # Textos centrados verticalmente en el panel izquierdo
         c.create_text(
             cx,
-            cy - 117,
-            text="📅",
-            font=("Segoe UI Symbol", 28),
-            fill=self.blanco,
-        )
-
-        # Título principal
-        c.create_text(
-            cx,
-            cy - 45,
+            cy - 52,
             text="ClassPlaner",
-            font=("Segoe UI", 26, "bold"),
+            font=("Segoe UI", 28, "bold"),
             fill=self.blanco,
         )
 
-        # Subtítulo
         c.create_text(
             cx,
-            cy - 12,
+            cy - 16,
             text="GESTIÓN DE HORARIOS ACADÉMICOS",
             font=("Segoe UI", 9, "bold"),
             fill="#A3CEC8",
         )
 
-        # Línea divisoria
         c.create_line(
             cx - 95,
-            cy + 14,
+            cy + 12,
             cx + 95,
-            cy + 14,
+            cy + 12,
             fill="#366264",
             width=1,
         )
 
-        # Descripción
         c.create_text(
             cx,
-            cy + 52,
+            cy + 50,
             text="Organiza, planifica y administra\ntus horarios en un solo lugar.",
             font=("Segoe UI", 10),
             fill="#D4E8E5",
             justify="center",
         )
 
-        # Pie de página izquierdo
         c.create_text(
             cx,
             h - 32,
@@ -395,8 +412,10 @@ class InterfazLogin:
         h = c.winfo_height()
         if h <= 2:
             return
-        # Continuación del círculo superior en el borde izquierdo del panel blanco
-        c.create_oval(-115, -75, 115, 155, fill="#7FA5A2", outline="", tags="decoracion")
+
+        # Círculo suave en el borde superior izquierdo
+        self.imgCirculoDerSup = crear_circulo_suave(210, "#DCE8E6")
+        c.create_image(-105, -75, image=self.imgCirculoDerSup, anchor="nw", tags="decoracion")
         c.tag_lower("decoracion")
 
     def _ir_a_password(self):
@@ -413,7 +432,6 @@ class InterfazLogin:
             )
             return
 
-        # Recarga instancias para reflejar cambios recientes en cuentasUsuario.json
         GestorUsuario.cargarInstancias()
         usuario_obj = GestorUsuario.autenticar(usuario, contrasena)
 
@@ -430,7 +448,6 @@ class InterfazLogin:
             self._abrir_panel_por_rol(usuario_obj)
 
     def _abrir_panel_por_rol(self, usuario_obj):
-        # Limpia la ventana actual y abre la interfaz correspondiente al rol
         for widget in self.ventana.winfo_children():
             widget.destroy()
 
