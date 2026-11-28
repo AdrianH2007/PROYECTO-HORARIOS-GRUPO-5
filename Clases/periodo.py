@@ -1,249 +1,360 @@
-import json
 from datetime import datetime
 
+
 class Periodo:
-    def __init__(self, nombre, tiempoInicio, tiempoFin, parciales):
-        self.nombre = nombre
-        self.TiempoInicio = tiempoInicio
-        self.TiempoFin = tiempoFin
-        self.Parciales = parciales
+    def __init__(self, nombre, tiempoInicio, tiempoFin, parciales, asignaturas=None):
+        self.nombre = str(nombre).strip() if nombre is not None else ""
+        self.tiempoInicio = tiempoInicio
+        self.tiempoFin = tiempoFin
+        self.parciales = int(parciales) if parciales is not None else 1
+        self.asignaturas = list(asignaturas) if asignaturas else []
 
-        #Relacion con Asignaturas, se llena con las asignaturas que existan en Asignaturas.json
-        self.Asignaturas = []
+    # Alias de compatibilidad con atributos previos en mayúscula
+    @property
+    def TiempoInicio(self):
+        return self.tiempoInicio
 
-    def AsignarPeriodo(self):
-        nombre = input("Ingrese el nombre del periodo a registrar: ")
+    @TiempoInicio.setter
+    def TiempoInicio(self, valor):
+        self.tiempoInicio = valor
 
-        try:
-            periodos = self.Abrir_JSON_lectura()
+    @property
+    def TiempoFin(self):
+        return self.tiempoFin
 
-            #el periodo se identifica por su nombre, si ya existe no se registra de nuevo
-            for p in periodos:
-                if p["Nombre"].lower() == nombre.lower():
-                    print(f"El periodo {nombre} ya existe en el sistema.")
-                    return
-                    
-        except FileNotFoundError:
-            pass
+    @TiempoFin.setter
+    def TiempoFin(self, valor):
+        self.tiempoFin = valor
 
-        tiempoInicio = self.PedirFecha("Ingrese la fecha de inicio del periodo (dd/mm/aaaa): ")
-        tiempoFin = self.PedirFecha("Ingrese la fecha de fin del periodo (dd/mm/aaaa): ")
+    @property
+    def Parciales(self):
+        return self.parciales
 
-        #La fecha de fin debe ser posterior a la de inicio, si no, se vuelve a pedir
-        while self.ConvertirFecha(tiempoFin) <= self.ConvertirFecha(tiempoInicio):
-            print("La fecha de fin debe ser posterior a la fecha de inicio.")
-            tiempoFin = self.PedirFecha("Ingrese la fecha de fin del periodo (dd/mm/aaaa): ")
+    @Parciales.setter
+    def Parciales(self, valor):
+        self.parciales = int(valor)
 
-        parciales = input("Ingrese la cantidad de parciales del periodo: ")
+    @property
+    def Asignaturas(self):
+        return self.asignaturas
 
+    @Asignaturas.setter
+    def Asignaturas(self, valor):
+        self.asignaturas = list(valor)
+
+    def agregarAsignatura(self, asignatura):
+        nombre_asig = asignatura.nombre if hasattr(asignatura, "nombre") else str(asignatura).strip()
+        ya_existe = any(
+            (a.nombre if hasattr(a, "nombre") else str(a)).lower() == nombre_asig.lower()
+            for a in self.asignaturas
+        )
+        if not ya_existe:
+            self.asignaturas.append(asignatura)
+            return True
+        return False
+
+    def quitarAsignatura(self, nombre_asignatura):
+        objetivo = str(nombre_asignatura).strip().lower()
+        antes = len(self.asignaturas)
+        self.asignaturas = [
+            a for a in self.asignaturas
+            if (a.nombre if hasattr(a, "nombre") else str(a)).lower() != objetivo
+        ]
+        return len(self.asignaturas) < antes
+
+    @staticmethod
+    def PedirFecha(mensaje):
         while True:
-            try:
-                #intenta convertir el dato string en int, si arroja un ValueError pide el dato de nuevo
-                parciales = int(parciales)
-                if parciales <= 0:
-                    raise ValueError
-                break
-
-            except ValueError:
-                print("Tipo de dato no válido, ingrese solo números enteros mayores a 0")
-                parciales = input("ingrese la cantidad de parciales: ")
-
-        #Se piden las asignaturas que tendrá el periodo, validandolas contra Asignaturas.json
-        asignaturas = self.SeleccionarAsignaturas()
-
-        #se crea un diccionario para guardar todos los atributos ingresados anteriormente en 'periodo'
-        periodo = {
-            "Nombre": nombre,
-            "Tiempo de inicio": tiempoInicio,
-            "Tiempo de fin": tiempoFin,
-            "Parciales": parciales,
-            "Asignaturas": asignaturas
-        }
-
-        try:
-            #si el json aun no se ha creado, captura el error y crea una nueva lista 'periodos'
-            periodos = self.Abrir_JSON_lectura()
-        except FileNotFoundError:
-            periodos = []
-
-        #Agrega el periodo a la lista general "periodos" y la guarda en el json
-        periodos.append(periodo)
-        self.Abrir_JSON_escritura(periodos)
-        print("Periodo registrado correctamente.")
-
-    def SeleccionarAsignaturas(self):
-        #Abre el json de asignaturas para comprobar que las que ingrese el usuario existan
-        try:
-            disponibles = self.Abrir_JSON_asignaturas()
-        except FileNotFoundError:
-            disponibles = []
-
-        if len(disponibles) == 0:
-            print("no hay asignaturas registradas en el sistema, el periodo quedará sin asignaturas.")
-            return []
-
-        maximo = input("Ingrese el máximo de asignaturas que tendrá el periodo: ")
-
-        while True:
-            try:
-                maximo = int(maximo)
-                if maximo <= 0:
-                    raise ValueError
-                break
-            except ValueError:
-                print("Tipo de dato no válido, ingrese solo números enteros mayores a 0")
-                maximo = input("Ingrese el máximo de asignaturas: ")
-
-        seleccionadas = []
-
-        #Se piden asignaturas hasta llegar al máximo, o hasta que el usuario presione Enter sin escribir nada
-        while len(seleccionadas) < maximo:
-            nombre = input(f"Ingrese el nombre de la asignatura {len(seleccionadas) + 1} de {maximo} (Presione Enter para terminar): ").strip()
-
-            if nombre == "":
-                break
-
-            #Evita agregar dos veces la misma asignatura el periodo
-            repetida = False
-            for s in seleccionadas:
-                if s["Nombre"].lower() == nombre.lower():
-                    repetida = True
-                    break
-
-            if repetida:
-                print(f"La asignatura '{nombre}' ya fue agregada a este periodo.")
-                continue
-
-            #Se busca la asignatura en el json, si existe se agrega el diccionario completo
-            encontrada = False
-            for a in disponibles:
-                if a["Nombre"].lower() == nombre.lower():
-                    seleccionadas.append(a)
-                    encontrada = True
-                    print(f"Asignatura '{a['Nombre']}' agregada al periodo.")
-                    break
-
-            if not encontrada:
-                print(f"La asignatura '{nombre}' no existe en el sistema.")
-
-        return seleccionadas
-
-    def EditarPeriodo(self):
-        nombre = input("ingrese el nombre del periodo a editar: ")
-
-        try:
-            #Abre el json en modo lectura
-            periodos = self.Abrir_JSON_lectura()
-
-            #bandera que indica si se encuentra el periodo
-            encontrado = False
-
-            for p in periodos:
-                if p["Nombre"].lower() == nombre.lower():
-                    nuevoNombre = input(f"Ingrese un nuevo nombre para {nombre}: ")
-
-                    #si el nuevo nombre ya lo tiene otro periodo, no se permite el cambio
-                    for otro in periodos:
-                        if otro is not p and otro["Nombre"].lower() == nuevoNombre.lower():
-                            print(f"El periodo {nuevoNombre} ya existe en el sistema.")
-                            return
-                        
-                    nuevoInicio = self.PedirFecha("Ingrese la nueva fecha de inicio (dd/mm/aaaa): ")
-
-                    nuevoFin = self.PedirFecha("Ingrese la nueva fecha de fin (dd/mm/aaaa):")
-
-                    while self.ConvertirFecha(nuevoFin) <= self.ConvertirFecha(nuevoInicio):
-                        print("La fecha de fin debe ser posterior a la fecha de inicio")
-                        nuevoFin = self.PedirFecha("Ingrese la nueva fecha de fin (dd/mm/aaaa): ")
-
-                    nuevosParciales = input("Ingrese la nueva cantidad de parciales: ")
-
-                    while True:
-                        try:
-                            nuevosParciales = int(nuevosParciales)
-                            if nuevosParciales <= 0:
-                                raise ValueError
-                            break
-
-                        except ValueError:
-                            print("tipó de dato no válido, ingrese solo números enteros mayores a 0")
-
-                            nuevosParciales = input("Ingrese la cantidad de parciales: ")
-
-                    #Opcionalmente se vuelven a elegir las asignaturas del periodo
-                    respuesta =  input("¿Desea volver a seleccionar las asignaturas del periodo? (s/n)").lower()
-
-                    while respuesta not in ("s", "n"):
-                        respuesta = input("Ingrese 's' para sí o 'n' para no: ").lower()
-
-                    if respuesta == "s":
-                        p["Asignaturas"] = self.SeleccionarAsignaturas()
-
-                    p["Nombre"] = nuevoNombre
-                    p["Tiempo de inicio"] = nuevoInicio
-                    p["Tiempo de fin"] = nuevoFin
-                    p["Parciales"] = nuevosParciales
-                    encontrado = True
-                    break
-
-            if encontrado:
-                self.Abrir_JSON_escritura(periodos)
-                print(f"Periodo '{nombre}' editado correctamente.")
-            else:
-                print(f"El periodo '{nombre} no se encontró en el sistema.")
-
-        except FileNotFoundError:
-            print("No hay periodos registrados en el sistema.")
-
-    def EliminarPeriodo(self):
-        nombre = input("Ingrese el nombre del periodo a eliminar: ")
-
-        try:
-            periodos = self.Abrir_JSON_lectura()
-            encontrado = False
-
-            #Se recorre cada periodo, si el nombre coincide se elimina de la lista
-            for p in periodos:
-                if p["Nombre"].lower() == nombre.lower():
-                    periodos.remove(p)
-                    encontrado = True
-                    break
-
-            if encontrado:
-                self.Abrir_JSON_escritura(periodos)
-                print(f"Periodo '{nombre}' eliminado correctamente.")
-            else:
-                print(f"El periodo '{nombre}' no existe en el sistema.")
-        except FileNotFoundError:
-            print("No hay periodo registrados en el sistema.")
-
-    def PedirFecha(self, mensaje):
-        #Pide una fecha hasta que tenga el formato dd/mm/aaaa y sea una fecha real
-        while True:
-            fecha = input(mensaje)
+            fecha = input(mensaje).strip()
             try:
                 datetime.strptime(fecha, "%d/%m/%Y")
                 return fecha
             except ValueError:
                 print("Fecha no válida, use el formato dd/mm/aaaa")
 
-    def ConvertirFecha(self, fecha):
+    @staticmethod
+    def ConvertirFecha(fecha):
         return datetime.strptime(fecha, "%d/%m/%Y")
 
-    def Abrir_JSON_lectura(self):
-        with open("Datos/Periodos.json", "r", encoding="utf-8") as archivo:
-            periodos = json.load(archivo)
-            return periodos
+    @staticmethod
+    def SeleccionarAsignaturas():
+        from Persistencia import GestorAcademico
 
-    def Abrir_JSON_escritura(self, periodos):
-        with open("Datos/Periodos.json", "w", encoding="utf-8") as archivo:
-            json.dump(periodos, archivo, indent=4, ensure_ascii=False)
+        disponibles = list(GestorAcademico.asignaturas.values())
+        if not disponibles:
+            print("No hay asignaturas registradas en el sistema; el periodo quedará sin asignaturas.")
+            return []
 
-    def Abrir_JSON_asignaturas(self):
-        with open("Datos/Asignaturas.json", "r", encoding="utf-8") as archivo:
-            asignaturas = json.load(archivo)
-            return asignaturas
+        print("\nAsignaturas disponibles:")
+        for idx, a in enumerate(disponibles, 1):
+            print(f"  {idx}. {a.nombre}")
 
-if __name__ == "__main__":
-    p = Periodo(None, None, None, None)
-    p.EditarPeriodo()
+        while True:
+            try:
+                maximo = int(input("Ingrese el máximo de asignaturas que tendrá el periodo: ").strip())
+                if maximo > 0:
+                    break
+                print("Debe ser mayor a 0.")
+            except ValueError:
+                print("Tipo de dato no válido, ingrese solo números enteros mayores a 0.")
+
+        seleccionadas = []
+        while len(seleccionadas) < maximo:
+            entrada = input(
+                f"Ingrese nombre o número de la asignatura {len(seleccionadas) + 1} de {maximo} (Enter para terminar): "
+            ).strip()
+            if entrada == "":
+                break
+
+            elegida = None
+            if entrada.isdigit():
+                pos = int(entrada) - 1
+                if 0 <= pos < len(disponibles):
+                    elegida = disponibles[pos]
+            else:
+                elegida = GestorAcademico.buscarAsignatura(entrada)
+
+            if not elegida:
+                print(f"La asignatura '{entrada}' no existe en el sistema.")
+                continue
+
+            if any(s.nombre.lower() == elegida.nombre.lower() for s in seleccionadas):
+                print(f"La asignatura '{elegida.nombre}' ya fue agregada a este periodo.")
+                continue
+
+            seleccionadas.append(elegida)
+            print(f"Asignatura '{elegida.nombre}' agregada al periodo.")
+
+        return seleccionadas
+
+    def AsignarPeriodo(self, nombre=None, tiempoInicio=None, tiempoFin=None, parciales=None, asignaturas=None):
+        from Persistencia import GestorAcademico
+
+        if nombre is None:
+            nombre = input("Ingrese el nombre del periodo a registrar: ").strip()
+        if not nombre:
+            print("El nombre del periodo es obligatorio.")
+            return None
+
+        if GestorAcademico.buscarPeriodo(nombre):
+            print(f"El periodo '{nombre}' ya existe en el sistema.")
+            return None
+
+        if tiempoInicio is None:
+            tiempoInicio = self.PedirFecha("Ingrese la fecha de inicio del periodo (dd/mm/aaaa): ")
+        if tiempoFin is None:
+            tiempoFin = self.PedirFecha("Ingrese la fecha de fin del periodo (dd/mm/aaaa): ")
+
+        while self.ConvertirFecha(tiempoFin) <= self.ConvertirFecha(tiempoInicio):
+            print("La fecha de fin debe ser posterior a la fecha de inicio.")
+            tiempoFin = self.PedirFecha("Ingrese la fecha de fin del periodo (dd/mm/aaaa): ")
+
+        if parciales is None:
+            while True:
+                try:
+                    parciales = int(input("Ingrese la cantidad de parciales del periodo: ").strip())
+                    if parciales > 0:
+                        break
+                    print("Debe ser mayor a 0.")
+                except ValueError:
+                    print("Tipo de dato no válido, ingrese solo números enteros mayores a 0.")
+
+        if asignaturas is None:
+            asignaturas = self.SeleccionarAsignaturas()
+
+        nuevo = Periodo(nombre, tiempoInicio, tiempoFin, parciales, asignaturas)
+        GestorAcademico.periodos[nuevo.nombre] = nuevo
+        GestorAcademico.guardarPeriodos()
+        print("Periodo registrado correctamente.")
+        return nuevo
+
+    def asignarPeriodo(self, *args, **kwargs):
+        return self.AsignarPeriodo(*args, **kwargs)
+
+    def EditarPeriodo(self, nombre=None):
+        from Persistencia import GestorAcademico
+
+        if not GestorAcademico.periodos:
+            print("No hay periodos registrados en el sistema.")
+            return False
+
+        lista_periodos = list(GestorAcademico.periodos.values())
+        if nombre is None:
+            print("\nPeriodos registrados:")
+            for idx, item in enumerate(lista_periodos, 1):
+                print(f"  {idx}. {item.nombre} ({item.tiempoInicio} - {item.tiempoFin})")
+            entrada = input("Ingrese el número o nombre del periodo a editar: ").strip()
+            if entrada.isdigit() and 1 <= int(entrada) <= len(lista_periodos):
+                periodo = lista_periodos[int(entrada) - 1]
+            else:
+                periodo = GestorAcademico.buscarPeriodo(entrada)
+        else:
+            periodo = GestorAcademico.buscarPeriodo(nombre)
+
+        if not periodo:
+            print("No se encontró el periodo indicado.")
+            return False
+
+        editado = False
+        while True:
+            asigs_txt = ", ".join(a.nombre for a in periodo.asignaturas) or "Ninguna"
+            print(f"\n--- Editando periodo '{periodo.nombre}' ---")
+            print(f"  1. Nombre          : {periodo.nombre}")
+            print(f"  2. Fecha de inicio : {periodo.tiempoInicio}")
+            print(f"  3. Fecha de fin    : {periodo.tiempoFin}")
+            print(f"  4. Parciales       : {periodo.parciales}")
+            print(f"  5. Asignaturas     : {asigs_txt}")
+            print("  0. Volver")
+            op = input("¿Qué desea editar?: ").strip()
+
+            match op:
+                case "1":
+                    nuevoNombre = input(f"Ingrese el nuevo nombre para '{periodo.nombre}': ").strip()
+                    if not nuevoNombre:
+                        print("El nombre no puede estar vacío.")
+                        continue
+                    otro = GestorAcademico.buscarPeriodo(nuevoNombre)
+                    if otro and otro is not periodo:
+                        print(f"El periodo '{nuevoNombre}' ya existe en el sistema.")
+                        continue
+                    GestorAcademico.periodos.pop(periodo.nombre, None)
+                    periodo.nombre = nuevoNombre
+                    GestorAcademico.periodos[periodo.nombre] = periodo
+                    GestorAcademico.guardarPeriodos()
+                    editado = True
+                    print("Nombre del periodo actualizado.")
+                case "2":
+                    nuevoInicio = self.PedirFecha("Ingrese la nueva fecha de inicio (dd/mm/aaaa): ")
+                    if self.ConvertirFecha(nuevoInicio) >= self.ConvertirFecha(periodo.tiempoFin):
+                        print(f"La fecha de inicio debe ser anterior a la fecha de fin actual ({periodo.tiempoFin}).")
+                        continue
+                    periodo.tiempoInicio = nuevoInicio
+                    GestorAcademico.guardarPeriodos()
+                    editado = True
+                    print("Fecha de inicio actualizada.")
+                case "3":
+                    nuevoFin = self.PedirFecha("Ingrese la nueva fecha de fin (dd/mm/aaaa): ")
+                    if self.ConvertirFecha(nuevoFin) <= self.ConvertirFecha(periodo.tiempoInicio):
+                        print(f"La fecha de fin debe ser posterior a la fecha de inicio actual ({periodo.tiempoInicio}).")
+                        continue
+                    periodo.tiempoFin = nuevoFin
+                    GestorAcademico.guardarPeriodos()
+                    editado = True
+                    print("Fecha de fin actualizada.")
+                case "4":
+                    try:
+                        nuevosParciales = int(input("Ingrese la nueva cantidad de parciales: ").strip())
+                        if nuevosParciales <= 0:
+                            raise ValueError
+                    except ValueError:
+                        print("Ingrese un número entero mayor a 0.")
+                        continue
+                    periodo.parciales = nuevosParciales
+                    GestorAcademico.guardarPeriodos()
+                    editado = True
+                    print("Cantidad de parciales actualizada.")
+                case "5":
+                    if self._editarAsignaturasPeriodo(periodo):
+                        GestorAcademico.guardarPeriodos()
+                        editado = True
+                case "0":
+                    break
+                case _:
+                    print("Opción no válida.")
+
+        return editado
+
+    def _editarAsignaturasPeriodo(self, periodo):
+        from Persistencia import GestorAcademico
+
+        cambio = False
+        while True:
+            print(f"\nAsignaturas actuales en '{periodo.nombre}':")
+            if not periodo.asignaturas:
+                print("  (Ninguna)")
+            else:
+                for idx, a in enumerate(periodo.asignaturas, 1):
+                    print(f"  {idx}. {a.nombre}")
+            print("1. Agregar asignatura")
+            print("2. Quitar asignatura")
+            print("3. Reemplazar todas las asignaturas")
+            print("0. Volver")
+            op = input("Opción: ").strip()
+
+            match op:
+                case "1":
+                    disponibles = list(GestorAcademico.asignaturas.values())
+                    if not disponibles:
+                        print("No hay asignaturas registradas.")
+                        continue
+                    print("\nAsignaturas disponibles:")
+                    for idx, a in enumerate(disponibles, 1):
+                        print(f"  {idx}. {a.nombre}")
+                    sel = input("Número o nombre de la asignatura a agregar: ").strip()
+                    elegida = (
+                        disponibles[int(sel) - 1]
+                        if sel.isdigit() and 1 <= int(sel) <= len(disponibles)
+                        else GestorAcademico.buscarAsignatura(sel)
+                    )
+                    if not elegida:
+                        print("Asignatura no encontrada.")
+                        continue
+                    if periodo.agregarAsignatura(elegida):
+                        cambio = True
+                        print(f"Asignatura '{elegida.nombre}' agregada.")
+                    else:
+                        print("Esa asignatura ya pertenece al periodo.")
+                case "2":
+                    if not periodo.asignaturas:
+                        print("No hay asignaturas para quitar.")
+                        continue
+                    sel = input("Número o nombre de la asignatura a quitar: ").strip()
+                    if sel.isdigit() and 1 <= int(sel) <= len(periodo.asignaturas):
+                        objetivo = periodo.asignaturas[int(sel) - 1].nombre
+                    else:
+                        objetivo = sel
+                    if periodo.quitarAsignatura(objetivo):
+                        cambio = True
+                        print(f"Asignatura '{objetivo}' quitada del periodo.")
+                    else:
+                        print("No se encontró esa asignatura en el periodo.")
+                case "3":
+                    periodo.asignaturas = self.SeleccionarAsignaturas()
+                    cambio = True
+                case "0":
+                    break
+                case _:
+                    print("Opción no válida.")
+        return cambio
+
+    def editarPeriodo(self, *args, **kwargs):
+        return self.EditarPeriodo(*args, **kwargs)
+
+    def EliminarPeriodo(self, nombre=None):
+        from Persistencia import GestorAcademico
+
+        if nombre is None:
+            nombre = input("Ingrese el nombre del periodo a eliminar: ").strip()
+        return GestorAcademico.eliminarPeriodo(nombre)
+
+    def eliminarPeriodo(self, *args, **kwargs):
+        return self.EliminarPeriodo(*args, **kwargs)
+
+    def aDiccionario(self):
+        return {
+            "Nombre": self.nombre,
+            "Tiempo de inicio": self.tiempoInicio,
+            "Tiempo de fin": self.tiempoFin,
+            "Parciales": self.parciales,
+            "Asignaturas": [
+                a.aDiccionario() if hasattr(a, "aDiccionario") else {"Nombre": str(a)}
+                for a in self.asignaturas
+            ],
+        }
+
+    def __str__(self):
+        asigs = ", ".join(a.nombre if hasattr(a, "nombre") else str(a) for a in self.asignaturas) or "Ninguna"
+        return (
+            f"Periodo '{self.nombre}' ({self.tiempoInicio} - {self.tiempoFin}) | "
+            f"Parciales: {self.parciales} | Asignaturas: {asigs}"
+        )

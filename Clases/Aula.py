@@ -1,122 +1,150 @@
-from Persistencia import GestorAula
-import json
-
-
 class Aula:
-    def __init__(self, nombre, cantidadMesas, cantidadSillas):
-        self.nombre = nombre
-        self.cantidadMesas = cantidadMesas
-        self.cantidadSillas = cantidadSillas
-        self.estado = "Activo"
+    def __init__(self, nombre, cantidadMesas, cantidadSillas, estado="Valida", id_aula=None):
+        self.id = id_aula
+        self.nombre = str(nombre).strip()
+        self.cantidadMesas = int(cantidadMesas)
+        self.cantidadSillas = int(cantidadSillas)
+        self.estado = estado
+        self.tipo = "teorica"
+
+    def verificarCapacidad(self, cantidadEstudiantes):
+        if self.estado == "Inactivo":
+            return False
+        return self.cantidadSillas >= int(cantidadEstudiantes)
+
     @staticmethod
     def ingresarCapacidad():
-        mesas = int(input("Ingrese la cantidad de meses: "))
-        sillas = int(input("Ingrese la cantidad de sillas"))
-        return mesas, sillas
+        while True:
+            try:
+                mesas = int(input("Ingrese la cantidad de mesas: ").strip())
+                sillas = int(input("Ingrese la cantidad de sillas: ").strip())
+                if mesas > 0 and sillas > 0:
+                    return mesas, sillas
+                print("Mesas y sillas deben ser mayores a cero.")
+            except ValueError:
+                print("Ingrese solo números enteros válidos.")
 
     @staticmethod
-    def consultarAula():
-        nombre = input("Ingrese el nombre del aula:")
-        aulas = Aula.Abrir_JSON_lectura()
-        for tipo in ("teorica", "practica"):
-            for id_aula, datos in aulas.get(tipo, {}).items():
-                if datos.get("nombre") == nombre:
-                    print("Aula", nombre)
-                    for dato in datos:
-                        print(dato + ":", datos[dato])
-                    return
-        print("El aula que busca no existe")
+    def registrarAula(tipo=None, nombre=None, mesas=None, sillas=None, equipos=None):
+        from Persistencia import GestorAula
 
-    @staticmethod
-    def asignarAula(gestorHorario, idHorario):
-        nombre = input("Ingrese el nombre del aula ")
-        aulas = Aula.Abrir_JSON_lectura()
-        if nombre not in aulas:
-            print("El aula que busca no existe")
-            return
-        for dia in gestorHorario.horarios:
-            for h in gestorHorario.horarios[dia]:
-                if str(h["id"]) == str(idHorario):
-                    aulaAnterior = h["aula"]
-                    h["aula"] = nombre
-                    if gestorHorario._verificarCruce(h, dia, idExcluir =idHorario):
-                        h["aula"] = aulaAnterior
-                        return
-                    gestorHorario.guardarHorarios()
-                    print("Se agino el aula al horario")
-                    return
-                print("No se encontro el horario")
-
-    @staticmethod
-    def editarAula():
-        nombre = input("Ingrese el nombre del aula que desea editar: ")
-        aulas = Aula.Abrir_JSON_lectura()
-        aula = None
-        tipo = None
-        for t in ("teorica", "practica"):
-            for id_aula, datos in aulas.get(t, {}).items():
-                if datos.get("nombre") == nombre:
-                    aula = datos
-                    tipo = t
-        if aula is None:
-            print("El aula que busca no existe ")
-            return
-        print("Que desea editar")
-        print("1.Mesas"
-              "2.sillas"
-              "3.Equipos")
-        opcion = int(input())
-        match opcion:
-            case 1:
-                aula["mesas"] = int(input("Ingrese la nueva cantidad de mesas: "))
-            case 2:
-                aula["sillas"] = int(input("Ingrese la nueva cantidad de sillas: "))
-            case 3:
-                if tipo == "practica":
-                    aula["equipos"] = int(input("Ingrese la nueva cantidad de equipos: "))
-                else:
-                    print("Esta aula no es un laboratorio")
-                    return
-            case _:
-                print("No se ingreso una de las 3 respuestas")
-                return
-        Aula.Abrir_JSON_escritura(aulas)
-        print("Se realizaon los cambios correctamente")
-
-    @staticmethod
-    def eliminarAula():
-        nombre = input("Ingrese el nombre del aula que quiera eliminar: ")
-        aulas = Aula.Abrir_JSON_lectura()
-        tipo = None
-        id_eliminar = None
-        for t in ("teorica", "practica"):
-            for id_aula, datos in aulas.get(t, {}).items():
-                if datos.get("nombre") == nombre:
-                    tipo = t
-                    id_eliminar = id_aula
         if tipo is None:
-            print("El aula que se busca no existe en el sistema")
-            return
-        f = open("Datos/horarios.json", "r")
-        horarios = json.load(f)
-        f.close
-        for coord in horarios:
-            for dia in horarios[coord]["horarios"]:
-                for h in horarios[coord]["horarios"][dia]:
-                    if h["aula"] == nombre:
-                        print("No se puede el aula porque esta en un horario")
-                        return
-        aulas[tipo].pop(id_eliminar)
-        Aula.Abrir_JSON_escritura(aulas)
-        print("Se a eliminado el aula")
+            op = input("Tipo de aula (1. Teórica, 2. Práctica): ").strip()
+            tipo = "teorica" if op == "1" else "practica" if op == "2" else op
+        if nombre is None:
+            nombre = input("Ingrese el nombre del aula: ").strip()
+        if mesas is None or sillas is None:
+            mesas, sillas = Aula.ingresarCapacidad()
+        if tipo.strip().lower() == "practica" and equipos is None:
+            while True:
+                try:
+                    equipos = int(input("Ingrese la cantidad de equipos: ").strip())
+                    if equipos > 0:
+                        break
+                    print("La cantidad de equipos debe ser mayor a cero.")
+                except ValueError:
+                    print("Ingrese un número entero válido.")
+
+        return GestorAula.registrarAula(tipo, nombre, mesas, sillas, equipos)
 
     @staticmethod
-    def Abrir_JSON_lectura():
-        with open("Datos/aulas.json", "r", encoding="utf-8") as archivo:
-            aulas = json.load(archivo)
-            return aulas
+    def consultarAula(nombre=None):
+        from Persistencia import GestorAula
+
+        if nombre is None:
+            nombre = input("Ingrese el nombre del aula: ").strip()
+        aula = GestorAula.buscarPorNombre(nombre)
+        if not aula:
+            print("El aula que busca no existe.")
+            return None
+        print(aula.descripcion())
+        return aula
 
     @staticmethod
-    def Abrir_JSON_escritura(aulas):
-        with open("Datos/aulas.json", "w", encoding="utf-8") as archivo:
-            json.dump(aulas, archivo, indent=4, ensure_ascii=False)
+    def asignarAula(gestorHorario, idHorario, nombreAula=None):
+        from Persistencia import GestorAula
+
+        if nombreAula is None:
+            nombreAula = input("Ingrese el nombre del aula: ").strip()
+        aula = GestorAula.buscarPorNombre(nombreAula)
+        if not aula:
+            print("El aula que busca no existe.")
+            return False
+
+        for dia, lista in gestorHorario.horarios.items():
+            for h in lista:
+                if str(h["id"]) == str(idHorario):
+                    aulaAnterior = h.get("aula", "")
+                    h["aula"] = aula.nombre
+                    h["tipoAula"] = aula.tipo
+                    if gestorHorario._verificarCruce(h, dia, idExcluir=idHorario):
+                        h["aula"] = aulaAnterior
+                        return False
+                    gestorHorario.guardarHorarios()
+                    print(f"Se asignó el aula '{aula.nombre}' al horario [{idHorario}].")
+                    return True
+
+        print("No se encontró el horario indicado.")
+        return False
+
+    @staticmethod
+    def editarAula(nombre=None, campo=None, nuevoValor=None):
+        from Persistencia import GestorAula
+
+        if nombre is None:
+            nombre = input("Ingrese el nombre del aula que desea editar: ").strip()
+        aula = GestorAula.buscarPorNombre(nombre)
+        if not aula:
+            print("El aula que busca no existe.")
+            return False
+
+        if campo is None:
+            print("¿Qué desea editar?")
+            print("1. Nombre\n2. Mesas\n3. Sillas")
+            if aula.tipo == "practica":
+                print("4. Equipos")
+            campo = input("Opción: ").strip()
+
+        if campo in ("1", "nombre"):
+            val = nuevoValor if nuevoValor is not None else input("Nuevo nombre: ").strip()
+            return GestorAula.editarAula(nombre, nombre_nuevo=val)
+        elif campo in ("2", "mesas"):
+            val = int(nuevoValor if nuevoValor is not None else input("Nueva cantidad de mesas: ").strip())
+            return GestorAula.editarAula(nombre, mesas=val)
+        elif campo in ("3", "sillas"):
+            val = int(nuevoValor if nuevoValor is not None else input("Nueva cantidad de sillas: ").strip())
+            return GestorAula.editarAula(nombre, sillas=val)
+        elif campo in ("4", "equipos"):
+            if aula.tipo != "practica":
+                print("Esta aula no es un aula práctica.")
+                return False
+            val = int(nuevoValor if nuevoValor is not None else input("Nueva cantidad de equipos: ").strip())
+            return GestorAula.editarAula(nombre, equipos=val)
+        else:
+            print("Opción inválida.")
+            return False
+
+    @staticmethod
+    def eliminarAula(nombre=None):
+        from Persistencia import GestorAula
+
+        if nombre is None:
+            nombre = input("Ingrese el nombre del aula que quiera eliminar: ").strip()
+        return GestorAula.eliminarAula(nombre)
+
+    def aDiccionario(self):
+        return {
+            "nombre": self.nombre,
+            "mesas": self.cantidadMesas,
+            "sillas": self.cantidadSillas,
+            "estado": self.estado,
+        }
+
+    def descripcion(self):
+        return (
+            f"Aula Teórica '{self.nombre}' | Mesas: {self.cantidadMesas} | "
+            f"Sillas: {self.cantidadSillas} | Estado: {self.estado}"
+        )
+
+    def __str__(self):
+        return self.descripcion()
