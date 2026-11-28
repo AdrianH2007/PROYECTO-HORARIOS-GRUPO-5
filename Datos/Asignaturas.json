@@ -6,6 +6,15 @@
         "Dias que se imparte": [
             "Martes",
             "Jueves"
+        ],
+        "Cantidad de paralelos": 2,
+        "Paralelos": [
+            "A",
+            "B"
+        ],
+        "requierePractica": false,
+        "Jornadas": [
+            "07:00-09:00"
         ]
     },
     {
@@ -23,7 +32,9 @@
             "D",
             "E",
             "F"
-        ]
+        ],
+        "requierePractica": false,
+        "Jornadas": []
     },
     {
         "Nombre": "Redes de Computadoras",
@@ -37,7 +48,9 @@
         "Paralelos": [
             "A",
             "B"
-        ]
+        ],
+        "requierePractica": false,
+        "Jornadas": []
     },
     {
         "Nombre": "Modelado orientado a objetos",
@@ -51,7 +64,9 @@
         "Paralelos": [
             "A",
             "B"
-        ]
+        ],
+        "requierePractica": false,
+        "Jornadas": []
     },
     {
         "Nombre": "Base de datos",
@@ -65,20 +80,26 @@
         "Paralelos": [
             "A",
             "B"
-        ]
+        ],
+        "requierePractica": false,
+        "Jornadas": []
     },
     {
         "Nombre": "Sistemas Operativos",
         "Cantidad de Horas": 70,
         "Cantidad de dias": 2,
         "Dias que se imparte": [
-            "Miercoles",
+            "Miércoles",
             "Jueves"
         ],
         "Cantidad de paralelos": 2,
         "Paralelos": [
             "A",
             "B"
+        ],
+        "requierePractica": false,
+        "Jornadas": [
+            "07:00-09:00"
         ]
     },
     {
@@ -86,14 +107,16 @@
         "Cantidad de Horas": 75,
         "Cantidad de dias": 2,
         "Dias que se imparte": [
-            "Miercoles",
+            "Miércoles",
             "Jueves"
         ],
         "Cantidad de paralelos": 2,
         "Paralelos": [
             "A",
             "B"
-        ]
+        ],
+        "requierePractica": false,
+        "Jornadas": []
     },
     {
         "Nombre": "Programación Orientada a Objetos",
@@ -101,12 +124,30 @@
         "Cantidad de dias": 2,
         "Dias que se imparte": [
             "Lunes",
-            "Miercoles"
+            "Miércoles"
         ],
         "Cantidad de paralelos": 2,
         "Paralelos": [
             "A",
             "B"
-        ]
+        ],
+        "requierePractica": false,
+        "Jornadas": []
+    },
+    {
+        "Nombre": "Algoritmos y Lógica de Programación",
+        "Cantidad de Horas": 80,
+        "Cantidad de dias": 2,
+        "Dias que se imparte": [
+            "Lunes",
+            "Jueves"
+        ],
+        "Cantidad de paralelos": 2,
+        "Paralelos": [
+            "A",
+            "B"
+        ],
+        "requierePractica": true,
+        "Jornadas": []
     }
 ]

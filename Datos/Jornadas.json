@@ -1,0 +1,26 @@
+[
+    {
+        "horaClase": "07:00-09:00",
+        "turno": "Matutina"
+    },
+    {
+        "horaClase": "09:00-11:00",
+        "turno": "Matutina"
+    },
+    {
+        "horaClase": "11:00-13:00",
+        "turno": "Matutina"
+    },
+    {
+        "horaClase": "13:00-15:00",
+        "turno": "Vespertina"
+    },
+    {
+        "horaClase": "15:00-17:00",
+        "turno": "Vespertina"
+    },
+    {
+        "horaClase": "17:00-19:00",
+        "turno": "Vespertina"
+    }
+]

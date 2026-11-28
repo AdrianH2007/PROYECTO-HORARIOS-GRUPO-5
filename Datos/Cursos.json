@@ -1,0 +1,36 @@
+[
+    {
+        "nombre": "Software 3ro A",
+        "cantidadEstudiantes": 16,
+        "nivel": "3",
+        "paralelo": "A",
+        "carrera": "Software",
+        "asignaturas": [
+            "Redes de Computadoras",
+            "Catedra Alfaro",
+            "Estructura de Datos",
+            "Matemáticas Discretas",
+            "Base de datos",
+            "Algoritmos y Lógica de Programación",
+            "Programación Orientada a Objetos",
+            "Sistemas Operativos"
+        ]
+    },
+    {
+        "nombre": "Software 3ro B",
+        "cantidadEstudiantes": 18,
+        "nivel": "3",
+        "paralelo": "B",
+        "carrera": "Software",
+        "asignaturas": [
+            "Redes de Computadoras",
+            "Catedra Alfaro",
+            "Estructura de Datos",
+            "Matemáticas Discretas",
+            "Base de datos",
+            "Algoritmos y Lógica de Programación",
+            "Programación Orientada a Objetos",
+            "Sistemas Operativos"
+        ]
+    }
+]

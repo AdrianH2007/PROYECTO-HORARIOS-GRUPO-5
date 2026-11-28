@@ -1,0 +1,44 @@
+[
+    {
+        "nombre": "Ing. Carlos Mendoza",
+        "asignaturas": [
+            "Estructura de Datos",
+            "Sistemas Operativos"
+        ]
+    },
+    {
+        "nombre": "Ing. Marco Vera",
+        "asignaturas": [
+            "Redes de Computadoras"
+        ]
+    },
+    {
+        "nombre": "Dra. Carmen Cedeño",
+        "asignaturas": [
+            "Catedra Alfaro"
+        ]
+    },
+    {
+        "nombre": "Dra. Ana López",
+        "asignaturas": [
+            "Base de datos"
+        ]
+    },
+    {
+        "nombre": "Ing. José Pérez",
+        "asignaturas": [
+            "Programación Orientada a Objetos",
+            "Modelado orientado a objetos"
+        ]
+    },
+    {
+        "nombre": "Lic. Roberto Gómez",
+        "asignaturas": [
+            "Matemáticas Discretas"
+        ]
+    },
+    {
+        "nombre": "José Fernández",
+        "asignaturas": []
+    }
+]

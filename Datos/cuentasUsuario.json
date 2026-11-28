@@ -1,1 +1,16 @@
-{"coordinador": {}, "administrador": {}}
+{
+    "coordinador": {
+        "2": {
+            "usuario": "coordinador",
+            "contrasena": "coordinador123",
+            "estado": "Activo"
+        }
+    },
+    "administrador": {
+        "1": {
+            "usuario": "admin",
+            "contrasena": "admin123",
+            "estado": "Activo"
+        }
+    }
+}
