@@ -1,22 +1,12 @@
 from Persistencia import GestorUsuario
 from Clases import Usuario
-from Clases.coordinador import CoordinadorAcademico
+from Clases.Usuario import FabricaCuentas, RepositorioCuentas
 
 
 class Administrador(Usuario.Usuario):
-    def __init__(self, usuario, contrasena):
+    def __init__(self, usuario, contrasena, gestorCuentas: RepositorioCuentas = None):
         super().__init__(usuario, contrasena, rol="Administrador")
-
-    def iniciarSesion(self, contrasena=None):
-        if self.estado != "Activo":
-            print("El usuario administrador está inactivo.")
-            return False
-        if contrasena is not None and contrasena != self.contrasena:
-            print("Contraseña incorrecta.")
-            return False
-        self.sesionActiva = True
-        print(f"Sesión iniciada correctamente como Administrador ({self.nombreUsuario}).")
-        return True
+        self._cuentas = gestorCuentas or GestorUsuario
 
     def cerrarSesion(self):
         self.sesionActiva = False
@@ -33,7 +23,8 @@ class Administrador(Usuario.Usuario):
                 print("Opción inválida.")
                 return False
 
-        if tipo not in (1, 2, "administrador", "coordinador"):
+        clave = FabricaCuentas.resolver(tipo)
+        if clave is None:
             print("Tipo de cuenta no válido. Use 1 (Administrador) o 2 (Coordinador).")
             return False
 
@@ -49,29 +40,23 @@ class Administrador(Usuario.Usuario):
             print("La contraseña no puede estar vacía.")
             return False
 
-        validacion, nuevo_id = GestorUsuario.verificarExistencia(nombreU, "usuario")
+        validacion, nuevo_id = self._cuentas.verificarExistencia(nombreU, "usuario")
         if not validacion:
             print("El nombre de usuario ya existe en otra cuenta.")
             return False
 
         id_str = str(nuevo_id)
-        if tipo in (1, "administrador"):
-            clave = "administrador"
-            nueva_inst = Administrador(nombreU, passwordU)
-            GestorUsuario.usuario_admin[nuevo_id] = nueva_inst
-        else:
-            clave = "coordinador"
-            nueva_inst = CoordinadorAcademico(nombreU, passwordU)
-            GestorUsuario.usuario_coord[nuevo_id] = nueva_inst
+        nueva_inst = FabricaCuentas.crear(clave, nombreU, passwordU)
+        getattr(self._cuentas, FabricaCuentas.atributoRepositorio(clave))[nuevo_id] = nueva_inst
 
-        cuentas = GestorUsuario.cargarCuentasJson()
+        cuentas = self._cuentas.cargarCuentasJson()
         cuentas.setdefault(clave, {})
         cuentas[clave][id_str] = {
             "usuario": nombreU,
             "contrasena": passwordU,
             "estado": "Activo",
         }
-        GestorUsuario.guardarCuentasJson(cuentas)
+        self._cuentas.guardarCuentasJson(cuentas)
         print(f"Cuenta '{nombreU}' ({clave}) creada correctamente.")
         return True
 
@@ -87,15 +72,15 @@ class Administrador(Usuario.Usuario):
             print("Opción inválida.")
             return False
 
-        if opcion not in (1, 2):
+        clave = FabricaCuentas.resolver(opcion)
+        if clave is None:
             print("Opción inválida.")
             return False
 
-        clave = "administrador" if opcion == 1 else "coordinador"
-        dicc = GestorUsuario.usuario_admin if opcion == 1 else GestorUsuario.usuario_coord
+        dicc = getattr(self._cuentas, FabricaCuentas.atributoRepositorio(clave))
 
         nombreU = input("Ingrese el nombre de usuario a modificar: ").strip()
-        cuentas = GestorUsuario.cargarCuentasJson()
+        cuentas = self._cuentas.cargarCuentasJson()
         id_encontrado = None
         for id_str, datos in cuentas.get(clave, {}).items():
             if datos.get("usuario") == nombreU:
@@ -117,13 +102,13 @@ class Administrador(Usuario.Usuario):
                 if not nuevo:
                     print("El nombre no puede estar vacío.")
                     return False
-                libre, _ = GestorUsuario.verificarExistencia(nuevo, "usuario")
+                libre, _ = self._cuentas.verificarExistencia(nuevo, "usuario")
                 if not libre:
                     print("Ese nombre de usuario ya está en uso.")
                     return False
                 dicc[id_encontrado].usuario = nuevo
                 cuentas[clave][id_str]["usuario"] = nuevo
-                GestorUsuario.guardarCuentasJson(cuentas)
+                self._cuentas.guardarCuentasJson(cuentas)
                 print("Nombre de usuario actualizado correctamente.")
                 return True
             case "2":
@@ -133,7 +118,7 @@ class Administrador(Usuario.Usuario):
                     return False
                 dicc[id_encontrado].contrasena = nuevo
                 cuentas[clave][id_str]["contrasena"] = nuevo
-                GestorUsuario.guardarCuentasJson(cuentas)
+                self._cuentas.guardarCuentasJson(cuentas)
                 print("Contraseña actualizada correctamente.")
                 return True
             case "3":
@@ -141,7 +126,7 @@ class Administrador(Usuario.Usuario):
                 nuevo_estado = "Inactivo" if actual == "Activo" else "Activo"
                 dicc[id_encontrado].estado = nuevo_estado
                 cuentas[clave][id_str]["estado"] = nuevo_estado
-                GestorUsuario.guardarCuentasJson(cuentas)
+                self._cuentas.guardarCuentasJson(cuentas)
                 print(f"Estado cambiado a {nuevo_estado}.")
                 return True
             case _:
@@ -160,19 +145,19 @@ class Administrador(Usuario.Usuario):
             print("Opción inválida.")
             return False
 
-        if opcion not in (1, 2):
+        clave = FabricaCuentas.resolver(opcion)
+        if clave is None:
             print("Opción inválida.")
             return False
 
-        clave = "administrador" if opcion == 1 else "coordinador"
-        dicc = GestorUsuario.usuario_admin if opcion == 1 else GestorUsuario.usuario_coord
+        dicc = getattr(self._cuentas, FabricaCuentas.atributoRepositorio(clave))
 
         nombreU = input("Ingrese el nombre del usuario que quiera eliminar: ").strip()
         if nombreU == self.nombreUsuario:
             print("No puede eliminar la cuenta con la que tiene sesión iniciada.")
             return False
 
-        cuentas = GestorUsuario.cargarCuentasJson()
+        cuentas = self._cuentas.cargarCuentasJson()
         id_encontrado = None
         for id_str, datos in cuentas.get(clave, {}).items():
             if datos.get("usuario") == nombreU:
@@ -185,7 +170,7 @@ class Administrador(Usuario.Usuario):
 
         dicc.pop(int(id_encontrado), None)
         cuentas[clave].pop(id_encontrado, None)
-        GestorUsuario.guardarCuentasJson(cuentas)
+        self._cuentas.guardarCuentasJson(cuentas)
         print("Se ha eliminado la cuenta correctamente.")
         return True
 
@@ -195,13 +180,13 @@ class Administrador(Usuario.Usuario):
     def listarCuentas(self):
         print("\n--- Cuentas Registradas ---")
         print("Administradores:")
-        if not GestorUsuario.usuario_admin:
+        if not self._cuentas.usuario_admin:
             print("  (Ninguno)")
-        for uid, u in GestorUsuario.usuario_admin.items():
+        for uid, u in self._cuentas.usuario_admin.items():
             print(f"  [{uid}] {u.nombreUsuario} | Estado: {u.estado}")
 
         print("Coordinadores:")
-        if not GestorUsuario.usuario_coord:
+        if not self._cuentas.usuario_coord:
             print("  (Ninguno)")
-        for uid, u in GestorUsuario.usuario_coord.items():
+        for uid, u in self._cuentas.usuario_coord.items():
             print(f"  [{uid}] {u.nombreUsuario} | Estado: {u.estado}")
