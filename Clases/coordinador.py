@@ -554,7 +554,11 @@ class CoordinadorAcademico(Usuario.Usuario):
 
     # ---------------- GENERACIÓN DE HORARIOS DESDE TODAS LAS INSTANCIAS ----------------
 
-    def generarHorarios(self, nombre_periodo=None, asignaturas_seleccionadas=None):
+    def generarHorarios(self, nombre_periodo=None, asignaturas_seleccionadas=None, mostrarEnConsola=True):
+        # Resultado de la última generación (lo lee la interfaz gráfica)
+        self.ultimasAdvertencias = []
+        self.ultimosBloques = 0
+
         if not self._requiereSesion():
             return False
 
@@ -758,6 +762,7 @@ class CoordinadorAcademico(Usuario.Usuario):
                         )
 
         if not nuevos_horarios:
+            self.ultimasAdvertencias = list(advertencias)
             print("\nNo se pudo generar ningún horario.")
             for adv in advertencias:
                 print(f"  - {adv}")
@@ -812,12 +817,15 @@ class CoordinadorAcademico(Usuario.Usuario):
         self.gestor.contadorID = siguiente_id
 
         self.gestor.reemplazarHorariosPeriodo(periodo.nombre, nuevos_horarios)
+        self.ultimasAdvertencias = list(advertencias)
+        self.ultimosBloques = len([h for h in nuevos_horarios if h.estado != "libre"])
         print(f"\n¡Se generaron {len(nuevos_horarios)} bloques de horario para el periodo '{periodo.nombre}'!")
         if advertencias:
             print("Advertencias durante la generación:")
             for adv in advertencias:
                 print(f"  - {adv}")
-        self.visualizarHorario(periodo_nombre=periodo.nombre)
+        if mostrarEnConsola:
+            self.visualizarHorario(periodo_nombre=periodo.nombre)
         return True
 
     # ---------------- GESTIÓN DE HORARIOS (UML) ----------------

@@ -6,6 +6,7 @@ from .Componentes.BotonRedondeado import BotonRedondeado
 from .Componentes.TarjetaRedondeada import TarjetaRedondeada
 from .Componentes.FigurasSuaves import crearFiguraSuave
 from .InterfazDatosAcademicos import InterfazDatosAcademicos
+from .InterfazGenerarHorarios import InterfazGenerarHorarios
 
 class InterfazCoordinador:
 
@@ -347,7 +348,12 @@ class InterfazCoordinador:
         )
 
     def mostrarGenerarHorarios(self):
-        self.mostrarSeccion("Generar horarios")
+        self.limpiarContenido()
+        self.tituloSeccion.config(text="Generar horarios")
+        self.interfazGenerarHorarios = InterfazGenerarHorarios(
+            self.contenido,
+            self.coordinador
+        )
 
     def mostrarHorarios(self):
         self.mostrarSeccion("Visualizar horarios")
