@@ -2,14 +2,14 @@ from datetime import datetime
 
 
 class Periodo:
-    def __init__(self, nombre, tiempoInicio, tiempoFin, parciales, asignaturas=None):
+    def __init__(self, nombre, tiempoInicio, tiempoFin, parciales, asignaturas=None, gestor=None):
         self.nombre = str(nombre).strip() if nombre is not None else ""
         self.tiempoInicio = tiempoInicio
         self.tiempoFin = tiempoFin
         self.parciales = int(parciales) if parciales is not None else 1
         self.asignaturas = list(asignaturas) if asignaturas else []
+        self._gestor = gestor
 
-    # Alias de compatibilidad con atributos previos en mayúscula
     @property
     def TiempoInicio(self):
         return self.tiempoInicio
@@ -63,6 +63,51 @@ class Periodo:
         return len(self.asignaturas) < antes
 
     @staticmethod
+    def ConvertirFecha(fecha):
+        return datetime.strptime(fecha, "%d/%m/%Y")
+
+    # Delegados de compatibilidad: la consola y el guardado los hace GestionPeriodo
+    def asignarPeriodo(self, *args, **kwargs):
+        return GestionPeriodo(self._gestor).AsignarPeriodo(*args, **kwargs)
+
+    def editarPeriodo(self, *args, **kwargs):
+        return GestionPeriodo(self._gestor).EditarPeriodo(*args, **kwargs)
+
+    def eliminarPeriodo(self, *args, **kwargs):
+        return GestionPeriodo(self._gestor).EliminarPeriodo(*args, **kwargs)
+
+    def aDiccionario(self):
+        return {
+            "Nombre": self.nombre,
+            "Tiempo de inicio": self.tiempoInicio,
+            "Tiempo de fin": self.tiempoFin,
+            "Parciales": self.parciales,
+            "Asignaturas": [
+                a.aDiccionario() if hasattr(a, "aDiccionario") else {"Nombre": str(a)}
+                for a in self.asignaturas
+            ],
+        }
+
+    def __str__(self):
+        asigs = ", ".join(a.nombre if hasattr(a, "nombre") else str(a) for a in self.asignaturas) or "Ninguna"
+        return (
+            f"Periodo '{self.nombre}' ({self.tiempoInicio} - {self.tiempoFin}) | "
+            f"Parciales: {self.parciales} | Asignaturas: {asigs}"
+        )
+
+
+class GestionPeriodo:
+    def __init__(self, gestor=None):
+        self._gestor = gestor
+
+    @property
+    def gestor(self):
+        if self._gestor is None:
+            from Persistencia import GestorAcademico
+            self._gestor = GestorAcademico
+        return self._gestor
+
+    @staticmethod
     def PedirFecha(mensaje):
         while True:
             fecha = input(mensaje).strip()
@@ -72,13 +117,8 @@ class Periodo:
             except ValueError:
                 print("Fecha no válida, use el formato dd/mm/aaaa")
 
-    @staticmethod
-    def ConvertirFecha(fecha):
-        return datetime.strptime(fecha, "%d/%m/%Y")
-
-    @staticmethod
-    def SeleccionarAsignaturas():
-        from Persistencia import GestorAcademico
+    def SeleccionarAsignaturas(self):
+        GestorAcademico = self.gestor
 
         disponibles = list(GestorAcademico.asignaturas.values())
         if not disponibles:
@@ -128,7 +168,7 @@ class Periodo:
         return seleccionadas
 
     def AsignarPeriodo(self, nombre=None, tiempoInicio=None, tiempoFin=None, parciales=None, asignaturas=None):
-        from Persistencia import GestorAcademico
+        GestorAcademico = self.gestor
 
         if nombre is None:
             nombre = input("Ingrese el nombre del periodo a registrar: ").strip()
@@ -145,7 +185,7 @@ class Periodo:
         if tiempoFin is None:
             tiempoFin = self.PedirFecha("Ingrese la fecha de fin del periodo (dd/mm/aaaa): ")
 
-        while self.ConvertirFecha(tiempoFin) <= self.ConvertirFecha(tiempoInicio):
+        while Periodo.ConvertirFecha(tiempoFin) <= Periodo.ConvertirFecha(tiempoInicio):
             print("La fecha de fin debe ser posterior a la fecha de inicio.")
             tiempoFin = self.PedirFecha("Ingrese la fecha de fin del periodo (dd/mm/aaaa): ")
 
@@ -168,11 +208,8 @@ class Periodo:
         print("Periodo registrado correctamente.")
         return nuevo
 
-    def asignarPeriodo(self, *args, **kwargs):
-        return self.AsignarPeriodo(*args, **kwargs)
-
     def EditarPeriodo(self, nombre=None):
-        from Persistencia import GestorAcademico
+        GestorAcademico = self.gestor
 
         if not GestorAcademico.periodos:
             print("No hay periodos registrados en el sistema.")
@@ -225,7 +262,7 @@ class Periodo:
                     print("Nombre del periodo actualizado.")
                 case "2":
                     nuevoInicio = self.PedirFecha("Ingrese la nueva fecha de inicio (dd/mm/aaaa): ")
-                    if self.ConvertirFecha(nuevoInicio) >= self.ConvertirFecha(periodo.tiempoFin):
+                    if Periodo.ConvertirFecha(nuevoInicio) >= Periodo.ConvertirFecha(periodo.tiempoFin):
                         print(f"La fecha de inicio debe ser anterior a la fecha de fin actual ({periodo.tiempoFin}).")
                         continue
                     periodo.tiempoInicio = nuevoInicio
@@ -234,7 +271,7 @@ class Periodo:
                     print("Fecha de inicio actualizada.")
                 case "3":
                     nuevoFin = self.PedirFecha("Ingrese la nueva fecha de fin (dd/mm/aaaa): ")
-                    if self.ConvertirFecha(nuevoFin) <= self.ConvertirFecha(periodo.tiempoInicio):
+                    if Periodo.ConvertirFecha(nuevoFin) <= Periodo.ConvertirFecha(periodo.tiempoInicio):
                         print(f"La fecha de fin debe ser posterior a la fecha de inicio actual ({periodo.tiempoInicio}).")
                         continue
                     periodo.tiempoFin = nuevoFin
@@ -265,7 +302,7 @@ class Periodo:
         return editado
 
     def _editarAsignaturasPeriodo(self, periodo):
-        from Persistencia import GestorAcademico
+        GestorAcademico = self.gestor
 
         cambio = False
         while True:
@@ -327,34 +364,8 @@ class Periodo:
                     print("Opción no válida.")
         return cambio
 
-    def editarPeriodo(self, *args, **kwargs):
-        return self.EditarPeriodo(*args, **kwargs)
-
     def EliminarPeriodo(self, nombre=None):
-        from Persistencia import GestorAcademico
-
+        GestorAcademico = self.gestor
         if nombre is None:
             nombre = input("Ingrese el nombre del periodo a eliminar: ").strip()
         return GestorAcademico.eliminarPeriodo(nombre)
-
-    def eliminarPeriodo(self, *args, **kwargs):
-        return self.EliminarPeriodo(*args, **kwargs)
-
-    def aDiccionario(self):
-        return {
-            "Nombre": self.nombre,
-            "Tiempo de inicio": self.tiempoInicio,
-            "Tiempo de fin": self.tiempoFin,
-            "Parciales": self.parciales,
-            "Asignaturas": [
-                a.aDiccionario() if hasattr(a, "aDiccionario") else {"Nombre": str(a)}
-                for a in self.asignaturas
-            ],
-        }
-
-    def __str__(self):
-        asigs = ", ".join(a.nombre if hasattr(a, "nombre") else str(a) for a in self.asignaturas) or "Ninguna"
-        return (
-            f"Periodo '{self.nombre}' ({self.tiempoInicio} - {self.tiempoFin}) | "
-            f"Parciales: {self.parciales} | Asignaturas: {asigs}"
-        )
