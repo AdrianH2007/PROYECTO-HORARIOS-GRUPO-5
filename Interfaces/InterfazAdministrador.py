@@ -3,21 +3,8 @@ from tkinter import ttk, messagebox
 from .Componentes.BotonRedondeado import BotonRedondeado
 from .Componentes.TarjetaRedondeada import TarjetaRedondeada
 from .Componentes.FigurasSuaves import crearFiguraSuave
-from PIL import Image, ImageDraw, ImageTk
 from Persistencia import GestorUsuario
 from Clases.Administrador import Administrador
-
-
-def crear_circulo_suave(diametro, color):
-    """Genera un círculo con antialiasing (bordes suaves) usando PIL."""
-    escala = 4
-    d = max(1, int(diametro))
-    img = Image.new("RGBA", (d * escala, d * escala), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-    draw.ellipse((0, 0, d * escala - 1, d * escala - 1), fill=color)
-    img = img.resize((d, d), Image.Resampling.LANCZOS)
-    return ImageTk.PhotoImage(img)
-
 
 class CampoEntradaRedondeado(tk.Canvas):
     """Campo de texto con bordes redondeados, placeholder, icono izquierdo y botón de ojo opcional."""
@@ -184,8 +171,6 @@ class CampoEntradaRedondeado(tk.Canvas):
         self.mostrando_password = False
         self._dibujar()
 
-
-
 class InterfazAdmin:
 
     def __init__(self, ventana, administrador=None):
@@ -197,6 +182,8 @@ class InterfazAdmin:
         self.ventana.minsize(900, 550)
         self.ventana.configure(bg="#F1F5F9")
 
+        self.rojo = "#B42318"
+        self.rojoOscuro = "#912018"
         self.verdeOscuro = "#123D40"
         self.verdeClaro = "#25877D"
         self.verdeSuave = "#DDF1EB"
@@ -246,7 +233,7 @@ class InterfazAdmin:
 
         opciones = [
             ("🏠", "Inicio", self.mostrarInicio),
-            ("✚", "Cuentas", self.mostrarCrearCuentas),
+            ("✚", "Cuentas", self.mostrarInterfazCunenta),
             ("⊞", "Logs", self.mostrarLogs)
         ]
 
@@ -364,6 +351,40 @@ class InterfazAdmin:
                 pady=25
             )
 
+    def crearAccesoRapido(self, texto, comando):
+
+        opciones = {
+            "Registrar Cuentas": "Cuentas",
+            "Logs de actividad": "Logs",
+            "Editar Cuentas": "Cuentas"
+        }
+
+        iconos = {
+            "Registrar Cuentas": "▤",
+            "Logs de actividad": "⊞",
+            "Editar Cuentas": "✎"
+        }
+
+        boton = BotonRedondeado(
+            self.contenido,
+            texto=texto,
+            comando=lambda: self.seleccionarOpcion(
+                opciones[texto], comando
+            ),
+            colorFondo=self.blanco,
+            colorHover=self.verdeSuave,
+            colorTexto=self.texto,
+            colorBorde=self.borde,
+            mostrarFlecha=True,
+            colorFlecha=self.verdeClaro,
+            icono=iconos.get(texto, ""),
+            radio=18,
+            alto=48,
+            alineacion="w"
+        )
+
+        boton.pack(fill="x", pady=5)
+
     def seleccionarOpcion(self, texto, comando):
 
         self.opcionActiva = texto
@@ -423,7 +444,7 @@ class InterfazAdmin:
 
         self.crearAccesoRapido(
             "Registrar Cuentas",
-            self.mostrarCrearCuentas
+            self.mostrarInterfazCunenta
         )
 
         self.crearAccesoRapido(
@@ -462,38 +483,6 @@ class InterfazAdmin:
 
         return tarjeta
 
-    def crearAccesoRapido(self, texto, comando):
-
-        opciones = {
-            "Registrar Cuentas": "Cuentas",
-            "Logs de actividad": "Logs"
-        }
-
-        iconos = {
-            "Registrar Cuentas": "▤",
-            "Logs de actividad": "⊞"
-        }
-
-        boton = BotonRedondeado(
-            self.contenido,
-            texto=texto,
-            comando=lambda: self.seleccionarOpcion(
-                opciones[texto], comando
-            ),
-            colorFondo=self.blanco,
-            colorHover=self.verdeSuave,
-            colorTexto=self.texto,
-            colorBorde=self.borde,
-            mostrarFlecha=True,
-            colorFlecha=self.verdeClaro,
-            icono=iconos.get(texto, ""),
-            radio=18,
-            alto=48,
-            alineacion="w"
-        )
-
-        boton.pack(fill="x", pady=5)
-
     def mostrarSeccion(self, titulo):
         self.limpiarContenido()
         self.tituloSeccion.config(text=titulo)
@@ -506,7 +495,90 @@ class InterfazAdmin:
             fg=self.texto
         ).pack(anchor="w")
 
-    def mostrarCrearCuentas(self):
+    def mostrarlistaCuentas(self):
+        self.limpiarContenido()
+        self.tituloSeccion.config(text="Cuentas")
+
+        tk.Label(
+            self.contenido,
+            text="Lista de cuentas de usuario",
+            font=("Segoe UI Semibold", 24, "bold"),
+            bg=self.fondo,
+            fg=self.texto
+        ).pack(anchor="w")
+
+        tk.Label(
+            self.contenido,
+            text="Gestiona las cuentas de usuario desde esta sección.",
+            font=("Segoe UI ", 12),
+            bg=self.fondo,
+            fg="#475569"
+        ).pack(anchor="w", pady=(5, 25))
+
+        # Aquí puedes agregar la lógica para mostrar la lista de cuentas
+
+        self.cuentas = self.administrador.listarCuentas()
+        for cuenta in self.cuentas:
+            tarjeta = tk.Frame(
+                self.contenido,
+                bg=self.blanco,
+                highlightbackground=self.borde,
+                highlightthickness=1
+            )
+            tarjeta.pack(fill="x", pady=6)
+
+            info = tk.Frame(tarjeta, bg=self.blanco)
+            info.pack(side="left", padx=20, pady=14)
+
+            tk.Label(
+                info,
+                text=cuenta[1],
+                font=("Segoe UI Semibold", 13),
+                bg=self.blanco,
+                fg=self.texto
+            ).pack(anchor="w")
+
+            colorEstado = self.verdeClaro if cuenta[3] == "Activo" else "#B42318"
+
+            tk.Label(
+                info,
+                text=f"{cuenta[2]}  •  {cuenta[3]}",
+                font=("Segoe UI", 10),
+                bg=self.blanco,
+                fg=colorEstado
+            ).pack(anchor="w")
+
+            tk.Button(
+                tarjeta,
+                text="Editar",
+                command=lambda c=cuenta: self.crearFormularioEdicionCuentas(c[1], c[2], c[3]),
+                bg=self.verdeClaro,
+                fg=self.blanco,
+                activebackground=self.verdeOscuro,
+                activeforeground=self.blanco,
+                relief="flat",
+                bd=0,
+                cursor="hand2",
+                padx=18,
+                pady=6
+            ).pack(side="right", padx=20)
+
+            tk.Button(
+                tarjeta,
+                text="Eliminar",
+                command=lambda c=cuenta: self.eliminarCuenta(c[2], c[1]),
+                bg=self.rojo,
+                fg=self.blanco,
+                activebackground=self.verdeOscuro,
+                activeforeground=self.blanco,
+                relief="flat",
+                bd=0,
+                cursor="hand2",
+                padx=18,
+                pady=6
+            ).pack(side="right", padx=20)
+
+    def mostrarInterfazCunenta(self):
         self.limpiarContenido()
         tk.Label(
                     self.contenido,
@@ -533,6 +605,7 @@ class InterfazAdmin:
         ).pack(anchor="w", pady=(20, 10))
 
         self.crearAccesoRapido("Registrar Cuentas", self.crearFormularioCuentas)
+        self.crearAccesoRapido("Editar Cuentas", self.mostrarlistaCuentas)
 
     def crearFormularioCuentas(self):
         # Aquí puedes implementar la lógica para crear el formulario de creación de cuentas
@@ -682,41 +755,171 @@ class InterfazAdmin:
         else:
             mnsj = "Error: Ese nombre de usuario ya existe."
             self.mensajeError.configure(text=mnsj, fg="red")
-        
+
+    # Edicion de cuentas
+    def crearFormularioEdicionCuentas(self, usuario, rol, contrasena):
+        # Aquí puedes implementar la lógica para crear el formulario de edición de cuentas
+        self.limpiarContenido()
+        tk.Label(
+            self.contenido,
+            text="Formulario de edición de cuentas",
+            font=("Segoe UI Semibold", 24, "bold"),
+            bg=self.fondo,
+            fg=self.texto
+        ).pack(anchor="w")
+
+        tk.Label(
+            self.contenido,
+            text=f"Editando la cuenta: {usuario} ({rol})",
+            font=("Segoe UI ", 12),
+            bg=self.fondo,
+            fg="#475569"
+        ).pack(anchor="w", pady=(5, 25))
+
+        # Aquí puedes agregar los campos y botones necesarios para editar la cuenta
+
+        tk.Label(
+            self.contenido,
+            text="Usuario actual: " + usuario,
+            font=("Segoe UI ", 12),
+            bg=self.fondo,
+            fg="#475569"
+        ).pack(anchor="w", pady=(5, 25))
+
+        # campo Nueva Contraseña
+        tk.Label(
+            self.contenido,
+            text="Nueva Contraseña:",
+            font=("Segoe UI", 12),
+            bg=self.fondo,
+            fg=self.textoSecundario
+        ).pack(anchor="w", padx=20, pady=(10, 5))
+
+        self.campoContrasena = CampoEntradaRedondeado(
+            self.contenido,
+            placeholder="Nueva Contraseña",
+            icono_izq="🔒",
+            es_password=True,
+            colorFondo=self.blanco,
+            colorBorde=self.borde,
+            colorFoco=self.verdeClaro,
+            colorTexto=self.texto,
+            colorPlaceholder="#94A3B8",
+            radio=14,
+            alto=46
+        )
+        self.campoContrasena.pack(fill="x", padx=20, pady=(0, 20))
+
+        # campo Confirmar Contraseña
+        tk.Label(
+            self.contenido,
+            text="Confirmar Nueva Contraseña:",
+            font=("Segoe UI", 12),
+            bg=self.fondo,
+            fg=self.textoSecundario
+        ).pack(anchor="w", padx=20, pady=(10, 5))
+
+        self.campoConfirmarContrasena = CampoEntradaRedondeado(
+            self.contenido,
+            placeholder="Confirmar Nueva Contraseña",
+            icono_izq="🔒",
+            es_password=True,
+            colorFondo=self.blanco,
+            colorBorde=self.borde,
+            colorFoco=self.verdeClaro,
+            colorTexto=self.texto,
+            colorPlaceholder="#94A3B8",
+            radio=14,
+            alto=46
+         )
+        self.campoConfirmarContrasena.pack(fill="x", padx=20, pady=(0, 20))
+
+        # campo estado
+        tk.Label(
+            self.contenido,
+            text="Estado:",
+            font=("Segoe UI", 12),
+            bg=self.fondo,
+            fg=self.textoSecundario
+        ).pack(anchor="w", padx=20, pady=(10, 5))
+
+        self.comboEstado = ttk.Combobox(
+            self.contenido,
+            values=["Activo", "Inactivo"],
+            state="readonly",
+            font=("Segoe UI", 10)
+        )
+        self.comboEstado.pack(fill="x", padx=20, pady=(0, 20))
+
+        #boton confirmar y cancelar
+        BotonRedondeado(
+            self.contenido,
+            texto="Confirmar Cambios",
+            comando=lambda: self.confirmarEdicion(usuario, rol, contrasena),
+            colorFondo=self.verdeClaro,
+            colorHover="#1E6B66",
+            colorTexto=self.blanco,
+            radio=18,
+            alto=46,
+            alineacion="center"
+        ).pack(pady=20)
+
+        botonCancelar = BotonRedondeado(
+            self.contenido,
+            texto="Cancelar",
+            comando=self.mostrarlistaCuentas,
+            colorFondo="#D4E4E0",
+            colorHover="#B6DAD4",
+            colorTexto=self.textoSecundario,
+            radio=18,
+            alto=46,
+            alineacion="center"
+        )
+        botonCancelar.pack(pady=20)
+
+        #mensaje de exito
+        self.mensajeError = tk.Label(
+            self.contenido, 
+            text="", 
+            fg="red",                  
+            bg=self.contenido.cget("bg") 
+        )
+        self.mensajeError.pack(pady=10)
+
+    def confirmarEdicion(self, usuario, rol, contrasena):
+        nueva_contrasena = self.campoContrasena.obtener_valor()
+        confirmar_contrasena = self.campoConfirmarContrasena.obtener_valor()
+        nuevo_estado = self.comboEstado.get()
+
+        if nueva_contrasena != confirmar_contrasena:
+            mnsj = "Las contraseñas no coinciden"
+            self.mensajeError.configure(text=mnsj, fg="red")
+            return
+
+        resultado, mnsj = self.administrador.modificarCuenta(rol, usuario, nueva_contrasena, nuevo_estado)
+
+        if resultado:
+            mnsj = f"Cuenta '{usuario}' ({rol}) modificada correctamente."
+            self.mensajeError.configure(text=mnsj, fg="green")
+        else:
+            self.mensajeError.configure(text=mnsj, fg="red")
+
+    def eliminarCuenta(self, rol, usuario):
+        respuesta = messagebox.askyesno(
+            "Eliminar cuenta",
+            f"¿Estás seguro de que deseas eliminar la cuenta '{usuario}'?"
+        )
+
+        if respuesta:
+            resultado, mnsj = self.administrador.eliminarCuenta(rol, usuario)
+            if resultado:
+                messagebox.showinfo("Éxito", mnsj)
+                self.mostrarlistaCuentas()
+            else:
+                messagebox.showerror("Error", mnsj)
+
     def mostrarLogs(self):
         self.mostrarSeccion("Logs")
-
-    def crearAccesoRapido(self, texto, comando):
-    
-            opciones = {
-                "Registrar Cuentas": "Cuentas",
-                "Logs de actividad": "Logs"
-            }
-    
-            iconos = {
-                "Registrar Cuentas": "▤",
-                "Logs de actividad": "⊞"
-            }
-    
-            boton = BotonRedondeado(
-                self.contenido,
-                texto=texto,
-                comando=lambda: self.seleccionarOpcion(
-                    opciones[texto], comando
-                ),
-                colorFondo=self.blanco,
-                colorHover=self.verdeSuave,
-                colorTexto=self.texto,
-                colorBorde=self.borde,
-                mostrarFlecha=True,
-                colorFlecha=self.verdeClaro,
-                icono=iconos.get(texto, ""),
-                radio=18,
-                alto=48,
-                alineacion="w"
-            )
-    
-            boton.pack(fill="x", pady=5)
 
     def cerrarSesion(self):
         respuesta = messagebox.askyesno(
