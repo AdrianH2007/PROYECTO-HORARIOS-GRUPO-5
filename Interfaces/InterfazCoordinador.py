@@ -3,6 +3,7 @@ from tkinter import ttk, messagebox
 from .Componentes.BotonRedondeado import BotonRedondeado
 from .Componentes.TarjetaRedondeada import TarjetaRedondeada
 from .Componentes.FigurasSuaves import crearFiguraSuave
+from .InterfazDatosAcademicos import InterfazDatosAcademicos
 
 class InterfazCoordinador:
 
@@ -336,7 +337,12 @@ class InterfazCoordinador:
         ).pack(anchor="w")
 
     def mostrarDatosAcademicos(self):
-        self.mostrarSeccion("Datos académicos")
+        self.limpiarContenido()
+        self.tituloSeccion.config(text="Datos académicos")
+        self.interfazDatosAcademicos = InterfazDatosAcademicos(
+            self.contenido,
+            self.coordinador
+        )
 
     def mostrarGenerarHorarios(self):
         self.mostrarSeccion("Generar horarios")

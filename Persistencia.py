@@ -341,6 +341,7 @@ class GestorAcademico:
     asignaturas = {}
     cursos = {}
     docentes = {}
+    carreras= {}
     jornadas = []
 
     RUTA_PERIODOS = os.path.join(RUTA_DATOS, "Periodos.json")
@@ -348,7 +349,8 @@ class GestorAcademico:
     RUTA_CURSOS = os.path.join(RUTA_DATOS, "Cursos.json")
     RUTA_DOCENTES = os.path.join(RUTA_DATOS, "Docentes.json")
     RUTA_JORNADAS = os.path.join(RUTA_DATOS, "Jornadas.json")
-
+    RUTA_CARRERAS = os.path.join(RUTA_DATOS, "carreras.json")
+    
     _cargado = False
     _cargando = False
 
@@ -393,6 +395,7 @@ class GestorAcademico:
         GestorAcademico.cursos.clear()
         GestorAcademico.docentes.clear()
         GestorAcademico.jornadas.clear()
+        GestorAcademico.carreras.clear()
 
         # 1. Jornadas Académicas
         if not os.path.exists(GestorAcademico.RUTA_JORNADAS):
@@ -639,6 +642,26 @@ class GestorAcademico:
         GestorAcademico._escribir_json(GestorAcademico.RUTA_CURSOS, datos)
 
     @staticmethod
+    def cargarCarreras():
+        datos = GestorAcademico._leer_json(
+            GestorAcademico.RUTA_CARRERAS, {}
+        )
+
+        GestorAcademico.carreras.clear()
+
+        if isinstance(datos, dict):
+            GestorAcademico.carreras.update(datos)
+
+        return GestorAcademico.carreras
+
+    @staticmethod
+    def guardarCarreras():
+        GestorAcademico._escribir_json(
+            GestorAcademico.RUTA_CARRERAS,
+            GestorAcademico.carreras
+        )
+    
+    @staticmethod
     def guardarDocentes():
         datos = [d.aDiccionario() for d in GestorAcademico.docentes.values()]
         GestorAcademico._escribir_json(GestorAcademico.RUTA_DOCENTES, datos)
@@ -655,6 +678,7 @@ class GestorAcademico:
         GestorAcademico.guardarDocentes()
         GestorAcademico.guardarCursos()
         GestorAcademico.guardarPeriodos()
+        GestorAcademico.guardarCarreras()
 
 
 class GestorHorario:

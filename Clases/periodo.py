@@ -208,6 +208,35 @@ class GestionPeriodo:
         print("Periodo registrado correctamente.")
         return nuevo
 
+    def ActualizarPeriodo(self, nombre, tiempoInicio, tiempoFin, parciales):
+        gestor = self.gestor
+        periodo = gestor.buscarPeriodo(nombre)
+        if periodo is None:
+            raise ValueError("No se encontró el período indicado.")
+
+        try:
+            inicio = Periodo.ConvertirFecha(tiempoInicio)
+            fin = Periodo.ConvertirFecha(tiempoFin)
+            if inicio.strftime("%d/%m/%Y") != tiempoInicio or fin.strftime("%d/%m/%Y") != tiempoFin:
+                raise ValueError
+        except (ValueError, TypeError):
+            raise ValueError("Ingresa fechas válidas con formato dd/mm/aaaa.")
+        if fin <= inicio:
+            raise ValueError("La fecha final debe ser posterior a la inicial.")
+        if type(parciales) is not int or not 1 <= parciales <= 20:
+            raise ValueError("Ingresa entre 1 y 20 parciales.")
+
+        anteriores = (periodo.tiempoInicio, periodo.tiempoFin, periodo.parciales)
+        periodo.TiempoInicio = tiempoInicio
+        periodo.TiempoFin = tiempoFin
+        periodo.Parciales = parciales
+        try:
+            gestor.guardarPeriodos()
+        except Exception:
+            periodo.TiempoInicio, periodo.TiempoFin, periodo.Parciales = anteriores
+            raise
+        return periodo
+
     def EditarPeriodo(self, nombre=None):
         GestorAcademico = self.gestor
 
