@@ -5,7 +5,9 @@ from Interfaces.InterfazAdministrador import InterfazAdmin
 from Clases.Usuario import FabricaCuentas
 from Clases.Administrador import Administrador
 from Clases.coordinador import CoordinadorAcademico
+from Clases.Eventos import Eventos, ObservadorLog
 
+Eventos.suscribir(ObservadorLog())
 FabricaCuentas.registrar("administrador", Administrador, "usuario_admin", atajo=1)
 FabricaCuentas.registrar("coordinador", CoordinadorAcademico, "usuario_coord", atajo=2)
 
@@ -17,6 +19,9 @@ def iniciar_aplicacion():
         for widget in ventana.winfo_children():
             widget.destroy()
 
+        Eventos.establecerSesion(usuario_obj.nombreUsuario, usuario_obj.rol)
+        Eventos.notificar("Inicio de sesión")
+        
         if usuario_obj.rol == "Coordinador":
             InterfazCoordinador(ventana, coordinador=usuario_obj)
         elif usuario_obj.rol == "Administrador":

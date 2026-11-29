@@ -1,5 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
+
+from Clases.Eventos import Eventos
 from .Componentes.BotonRedondeado import BotonRedondeado
 from .Componentes.TarjetaRedondeada import TarjetaRedondeada
 from .Componentes.FigurasSuaves import crearFiguraSuave
@@ -368,7 +370,8 @@ class InterfazCoordinador:
         if respuesta:
             if self.coordinador is not None:
                 self.coordinador.cerrarSesion()
-
+            Eventos.notificar("Cierre de sesión")
+            Eventos.limpiarSesion()
             self.ventana.destroy()
 
 if __name__ == "__main__":

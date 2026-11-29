@@ -1,5 +1,8 @@
 import json
 import os
+from datetime import datetime
+
+from Clases.Eventos import Eventos
 
 
 RUTA_BASE = os.path.dirname(os.path.abspath(__file__))
@@ -257,7 +260,7 @@ class GestorAula:
             return False
 
         GestorAula.cargarInstancias()
-        print(f"Aula '{nombre}' registrada correctamente.")
+        Eventos.notificar("Registrar aula", f"{nombre} ({tipo})")
         return True
 
     @staticmethod
@@ -301,7 +304,7 @@ class GestorAula:
             aula.cantidadEquipos = int(equipos)
 
         if GestorAula.guardarInstancias():
-            print("Aula actualizada correctamente.")
+            Eventos.notificar("Editar aula", f"{aula.nombre} ({aula.tipo})")
             return True
         return False
 
@@ -331,10 +334,9 @@ class GestorAula:
             GestorAula.aulas_practicas.pop(aula.id, None)
 
         if GestorAula.guardarInstancias():
-            print(f"Aula '{aula.nombre}' eliminada correctamente.")
+            Eventos.notificar("Eliminar aula", f"{aula.nombre} ({aula.tipo})")
             return True
         return False
-
 
 class GestorAcademico:
     periodos = {}
@@ -680,7 +682,6 @@ class GestorAcademico:
         GestorAcademico.guardarPeriodos()
         GestorAcademico.guardarCarreras()
 
-
 class GestorHorario:
     DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"]
     RUTA_DATOS = RUTA_DATOS
@@ -806,7 +807,6 @@ class GestorHorario:
                     return True
         return False
 
-
 class GestorEstructuraAcademica:
     RUTA_DATOS = RUTA_DATOS
     RUTA_ARCHIVO = os.path.join(RUTA_DATOS, "estructuraAcademica.json")
@@ -826,3 +826,29 @@ class GestorEstructuraAcademica:
         with open(GestorEstructuraAcademica.RUTA_ARCHIVO, "w", encoding="utf-8") as archivo:
             json.dump(datos, archivo, indent=4, ensure_ascii=False)
         return True
+
+class GestorLog:
+    RUTA_ARCHIVO = os.path.join(RUTA_DATOS, "logs.json")
+
+    @staticmethod
+    def cargar():
+        try:
+            with open(GestorLog.RUTA_ARCHIVO, "r", encoding="utf-8") as f:
+                logs = json.load(f)
+        except (FileNotFoundError, json.JSONDecodeError):
+            return []
+        return logs if isinstance(logs, list) else []
+
+    @staticmethod
+    def registrar(usuario, rol, accion, detalle=""):
+        os.makedirs(RUTA_DATOS, exist_ok=True)
+        logs = GestorLog.cargar()
+        logs.append({
+            "fecha": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "usuario": usuario,
+            "rol": rol,
+            "accion": accion,
+            "detalle": detalle,
+        })
+        with open(GestorLog.RUTA_ARCHIVO, "w", encoding="utf-8") as f:
+            json.dump(logs, f, indent=4, ensure_ascii=False)

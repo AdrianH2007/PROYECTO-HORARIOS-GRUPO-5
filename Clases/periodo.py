@@ -1,5 +1,7 @@
 from datetime import datetime
 
+from Clases import Eventos
+
 
 class Periodo:
     def __init__(self, nombre, tiempoInicio, tiempoFin, parciales, asignaturas=None, gestor=None):
@@ -205,7 +207,7 @@ class GestionPeriodo:
         nuevo = Periodo(nombre, tiempoInicio, tiempoFin, parciales, asignaturas)
         GestorAcademico.periodos[nuevo.nombre] = nuevo
         GestorAcademico.guardarPeriodos()
-        print("Periodo registrado correctamente.")
+        Eventos.notificar("Crear periodo", f"Periodo: {nombre}")
         return nuevo
 
     def ActualizarPeriodo(self, nombre, tiempoInicio, tiempoFin, parciales):
@@ -235,6 +237,7 @@ class GestionPeriodo:
         except Exception:
             periodo.TiempoInicio, periodo.TiempoFin, periodo.Parciales = anteriores
             raise
+        Eventos.notificar("Actualizar periodo", f"Periodo: {periodo.nombre}")
         return periodo
 
     def EditarPeriodo(self, nombre=None):
@@ -397,4 +400,5 @@ class GestionPeriodo:
         GestorAcademico = self.gestor
         if nombre is None:
             nombre = input("Ingrese el nombre del periodo a eliminar: ").strip()
+        Eventos.notificar("Eliminar periodo", f"Periodo: {nombre}")
         return GestorAcademico.eliminarPeriodo(nombre)

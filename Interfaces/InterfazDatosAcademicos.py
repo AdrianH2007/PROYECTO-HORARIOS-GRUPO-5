@@ -2,6 +2,8 @@
 import tkinter as tk
 import re
 from datetime import datetime
+
+from Clases.Eventos import Eventos
 from .Componentes import BotonRedondeado, PanelRegistros, FormularioBase, TablaRegistros
 from Clases.periodo import GestionPeriodo
 from tkinter import ttk, messagebox
@@ -843,6 +845,8 @@ class InterfazDatosAcademicos:
 
             return
 
+        Eventos.notificar("Actualizar carrera", f"Carrera: {nombre}")
+
         if self.pestanaActiva == "Carreras":
             self.cargarCarreras()
 
@@ -1391,6 +1395,7 @@ class InterfazDatosAcademicos:
             )
             return
 
+        Eventos.notificar("Crear cursos", f"Carrera: {carrera}, Nivel: {nivel}, Paralelos: {cantidad}")
         self.cargarCursosCarrera()
 
         messagebox.showinfo(
@@ -3418,6 +3423,8 @@ class InterfazDatosAcademicos:
             )
 
             return
+
+        Eventos.notificar("Crear Docente", f"Docente: {nombre}")
 
         if self.pestanaActiva == "Docentes":
 

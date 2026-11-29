@@ -1,5 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
+
+from Clases.Eventos import Eventos
 from .Componentes.BotonRedondeado import BotonRedondeado
 from .Componentes.TarjetaRedondeada import TarjetaRedondeada
 from .Componentes.FigurasSuaves import crearFiguraSuave
@@ -607,6 +609,7 @@ class InterfazAdmin:
         self.crearAccesoRapido("Registrar Cuentas", self.crearFormularioCuentas)
         self.crearAccesoRapido("Editar Cuentas", self.mostrarlistaCuentas)
 
+    # Registro de cuentas
     def crearFormularioCuentas(self):
         # Aquí puedes implementar la lógica para crear el formulario de creación de cuentas
         self.limpiarContenido()
@@ -918,6 +921,7 @@ class InterfazAdmin:
             else:
                 messagebox.showerror("Error", mnsj)
 
+    # Logs
     def mostrarLogs(self):
         self.mostrarSeccion("Logs")
 
@@ -930,7 +934,8 @@ class InterfazAdmin:
         if respuesta:
             if self.administrador is not None:
                 self.administrador.cerrarSesion()
-
+            Eventos.notificar("Cierre de sesión")
+            Eventos.limpiarSesion()
             self.ventana.destroy()
 
 if __name__ == "__main__":
