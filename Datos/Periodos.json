@@ -181,5 +181,26 @@
                 ]
             }
         ]
+    },
+    {
+        "Nombre": "2027-2",
+        "Tiempo de inicio": "06/07/2027",
+        "Tiempo de fin": "06/11/2027",
+        "Parciales": 2,
+        "Asignaturas": []
+    },
+    {
+        "Nombre": "2028-1",
+        "Tiempo de inicio": "01/10/2028",
+        "Tiempo de fin": "28/02/2029",
+        "Parciales": 2,
+        "Asignaturas": []
+    },
+    {
+        "Nombre": "2028-2",
+        "Tiempo de inicio": "05/11/2028",
+        "Tiempo de fin": "23/02/2029",
+        "Parciales": 1,
+        "Asignaturas": []
     }
 ]

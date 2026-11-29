@@ -33,5 +33,97 @@
                 "horasSemanales": 4
             }
         ]
+    },
+    {
+        "periodo": "2028-2",
+        "carrera": "Medicina",
+        "nivel": "4",
+        "cantidadParalelos": 5,
+        "paralelos": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+        ],
+        "materias": []
+    },
+    {
+        "periodo": "2028-1",
+        "carrera": "Medicina",
+        "nivel": "4",
+        "cantidadParalelos": 4,
+        "paralelos": [
+            "A",
+            "B",
+            "C",
+            "D"
+        ],
+        "materias": []
+    },
+    {
+        "periodo": "2028-2",
+        "carrera": "Ingenieria en Software",
+        "nivel": "3",
+        "cantidadParalelos": 3,
+        "paralelos": [
+            "A",
+            "B",
+            "C"
+        ],
+        "materias": [
+            {
+                "nombre": "Base de Datos",
+                "estudiantesPorParalelo": {
+                    "A": 43,
+                    "B": 31
+                },
+                "docentesPorParalelo": {
+                    "A": "Lic. Roberto Gómez",
+                    "C": "Lic. Roberto Gómez"
+                }
+            },
+            {
+                "nombre": "Programación Estructural",
+                "estudiantesPorParalelo": {
+                    "A": 40,
+                    "B": 41
+                }
+            },
+            {
+                "nombre": "Programación Orientada A Objetos",
+                "estudiantesPorParalelo": {
+                    "A": 46,
+                    "B": 31
+                }
+            }
+        ]
+    },
+    {
+        "periodo": "2028-2",
+        "carrera": "Ingenieria en Software",
+        "nivel": "1",
+        "cantidadParalelos": 5,
+        "paralelos": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+        ],
+        "materias": [
+            {
+                "nombre": "Algebra Lineal",
+                "estudiantesPorParalelo": {
+                    "B": 31
+                }
+            },
+            {
+                "nombre": "Arquitectura del Computador",
+                "estudiantesPorParalelo": {
+                    "B": 45
+                }
+            }
+        ]
     }
 ]

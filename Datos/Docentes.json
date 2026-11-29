@@ -40,5 +40,9 @@
     {
         "nombre": "José Fernández",
         "asignaturas": []
+    },
+    {
+        "nombre": "Ing. Alex Santamaria",
+        "asignaturas": []
     }
 ]

@@ -32,5 +32,77 @@
             "Programación Orientada a Objetos",
             "Sistemas Operativos"
         ]
+    },
+    {
+        "nombre": "Medicina 3 A",
+        "cantidadEstudiantes": 0,
+        "nivel": "3",
+        "paralelo": "A",
+        "carrera": "Medicina",
+        "asignaturas": []
+    },
+    {
+        "nombre": "Medicina 3 B",
+        "cantidadEstudiantes": 0,
+        "nivel": "3",
+        "paralelo": "B",
+        "carrera": "Medicina",
+        "asignaturas": []
+    },
+    {
+        "nombre": "Medicina 3 C",
+        "cantidadEstudiantes": 0,
+        "nivel": "3",
+        "paralelo": "C",
+        "carrera": "Medicina",
+        "asignaturas": []
+    },
+    {
+        "nombre": "Medicina 3 D",
+        "cantidadEstudiantes": 0,
+        "nivel": "3",
+        "paralelo": "D",
+        "carrera": "Medicina",
+        "asignaturas": []
+    },
+    {
+        "nombre": "Medicina 1 A",
+        "cantidadEstudiantes": 0,
+        "nivel": "1",
+        "paralelo": "A",
+        "carrera": "Medicina",
+        "asignaturas": []
+    },
+    {
+        "nombre": "Medicina 1 B",
+        "cantidadEstudiantes": 0,
+        "nivel": "1",
+        "paralelo": "B",
+        "carrera": "Medicina",
+        "asignaturas": []
+    },
+    {
+        "nombre": "Medicina 1 C",
+        "cantidadEstudiantes": 0,
+        "nivel": "1",
+        "paralelo": "C",
+        "carrera": "Medicina",
+        "asignaturas": []
+    },
+    {
+        "nombre": "Medicina 1 D",
+        "cantidadEstudiantes": 0,
+        "nivel": "1",
+        "paralelo": "D",
+        "carrera": "Medicina",
+        "asignaturas": []
+    },
+    {
+        "nombre": "Medicina 1 E",
+        "cantidadEstudiantes": 0,
+        "nivel": "1",
+        "paralelo": "E",
+        "carrera": "Medicina",
+        "asignaturas": []
     }
 ]

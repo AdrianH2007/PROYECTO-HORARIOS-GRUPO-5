@@ -1,0 +1,41 @@
+{
+    "Medicina": {
+        "cantidadNiveles": 12,
+        "asignaturas": []
+    },
+    "Ingenieria en Software": {
+        "cantidadNiveles": 8,
+        "asignaturas": [
+            {
+                "nombre": "Base de Datos",
+                "nivel": "3",
+                "horasSemanales": 4,
+                "requierePractica": true
+            },
+            {
+                "nombre": "Programación Orientada A Objetos",
+                "nivel": "3",
+                "horasSemanales": 6,
+                "requierePractica": true
+            },
+            {
+                "nombre": "Arquitectura del Computador",
+                "nivel": "1",
+                "horasSemanales": 4,
+                "requierePractica": false
+            },
+            {
+                "nombre": "Algebra Lineal",
+                "nivel": "1",
+                "horasSemanales": 5,
+                "requierePractica": false
+            },
+            {
+                "nombre": "Programación Estructural",
+                "nivel": "3",
+                "horasSemanales": 4,
+                "requierePractica": true
+            }
+        ]
+    }
+}
