@@ -8,17 +8,17 @@ from Clases.Docente import Docente
 from Clases.Horarios import Horario
 from Clases.JornadaAcademica import JornadaAcademica
 from Clases.periodo import Periodo
+from Clases.FachadaAcademica import FachadaAcademica, IFachadaAcademica
 
 
 class CoordinadorAcademico(Usuario.Usuario):
-    def __init__(self, usuario, contrasena):
+    def __init__(self, usuario, contrasena, fachada: IFachadaAcademica | None = None):
         super().__init__(usuario, contrasena, rol="Coordinador")
         self.gestor = GestorHorario(self.usuario)
+        self._fachada = (fachada if fachada is not None else FachadaAcademica(self.gestor))
 
     def _alIniciarSesion(self):
-        GestorAcademico.cargarInstancias()
-        GestorAula.cargarInstancias()
-        self.gestor.cargarHorarios()
+        self._fachada.cargarDatosAcademicos()
 
     def cerrarSesion(self):
         self.sesionActiva = False
@@ -29,8 +29,8 @@ class CoordinadorAcademico(Usuario.Usuario):
         if not self.sesionActiva:
             print("Debe iniciar sesión como Coordinador para realizar esta acción.")
             return False
-        GestorAcademico.asegurarCargado()
-        GestorAula.obtenerTodas()
+
+        self._fachada.prepararDatosAcademicos()
         return True
 
     # ---------------- GESTIÓN UNIFICADA DE INSTANCIAS (UML: + ingresarDatos()) ----------------
