@@ -1,6 +1,7 @@
 import tkinter as tk
 from Interfaces.InterfazLogin import InterfazLogin
 from Interfaces.InterfazCoordinador import InterfazCoordinador
+from Interfaces.InterfazAdministrador import InterfazAdmin
 from Clases.Usuario import FabricaCuentas
 from Clases.Administrador import Administrador
 from Clases.coordinador import CoordinadorAcademico
@@ -19,13 +20,7 @@ def iniciar_aplicacion():
         if usuario_obj.rol == "Coordinador":
             InterfazCoordinador(ventana, coordinador=usuario_obj)
         elif usuario_obj.rol == "Administrador":
-            from tkinter import messagebox
-            messagebox.showinfo(
-                "Administrador",
-                f"Bienvenido, {usuario_obj.nombreUsuario}.\n"
-                "Cuando la interfaz de Administrador esté lista, se abrirá aquí.",
-            )
-            InterfazLogin(ventana, al_iniciar_sesion=al_autenticar)
+            InterfazAdmin(ventana, administrador=usuario_obj)
 
     InterfazLogin(ventana, al_iniciar_sesion=al_autenticar)
     ventana.mainloop()
