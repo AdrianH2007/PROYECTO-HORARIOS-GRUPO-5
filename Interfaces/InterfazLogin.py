@@ -455,12 +455,8 @@ class InterfazLogin:
             from .InterfazCoordinador import InterfazCoordinador
             InterfazCoordinador(self.ventana, coordinador=usuario_obj)
         elif usuario_obj.rol == "Administrador":
-            messagebox.showinfo(
-                "Bienvenido Administrador",
-                f"Sesión iniciada como {usuario_obj.nombreUsuario}.\n"
-                "(La interfaz gráfica de Administrador aún no está creada; puedes integrarla aquí).",
-            )
-            self._construir_interfaz()
+            from .InterfazAdministrador import InterfazAdmin
+            InterfazAdmin(self.ventana, administrador=usuario_obj)
 
 
 if __name__ == "__main__":
