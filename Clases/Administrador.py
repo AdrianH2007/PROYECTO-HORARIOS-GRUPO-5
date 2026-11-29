@@ -1,6 +1,7 @@
 from Persistencia import GestorUsuario
 from Clases import Usuario
 from Clases.Usuario import FabricaCuentas, RepositorioCuentas
+from Clases.Eventos import Eventos
 
 
 class Administrador(Usuario.Usuario):
@@ -57,11 +58,8 @@ class Administrador(Usuario.Usuario):
             "estado": "Activo",
         }
         self._cuentas.guardarCuentasJson(cuentas)
-        print(f"Cuenta '{nombreU}' ({clave}) creada correctamente.")
+        Eventos.notificar("Crear cuenta", f"{nombreU} ({clave})")
         return True
-
-    def registrarCuentas(self, *args, **kwargs):
-        return self.registrarCuenta(*args, **kwargs)
 
     def modificarCuenta(self, rol, usuario, nuevaContrasena = None, nuevoEstado = None):
 
@@ -101,10 +99,8 @@ class Administrador(Usuario.Usuario):
             return False, "No hay cambios que guardar."
 
         self._cuentas.guardarCuentasJson(cuentas)
+        Eventos.notificar("Editar cuenta", f"{usuario} ({rol})")
         return True, "Cuenta actualizada correctamente."
-
-    def modificarCuentas(self):
-        return self.modificarCuenta()
 
     def eliminarCuenta(self, rol, usuario):
 
@@ -130,10 +126,8 @@ class Administrador(Usuario.Usuario):
         dicc.pop(int(id_str), None)
         cuentas[clave].pop(id_str, None)
         self._cuentas.guardarCuentasJson(cuentas)
+        Eventos.notificar("Eliminar cuenta", f"{usuario} ({rol})")
         return True, "Cuenta eliminada correctamente."
-
-    def eliminarCuentas(self):
-        return self.eliminarCuenta()
 
     def listarCuentas(self):
         cuentas = []

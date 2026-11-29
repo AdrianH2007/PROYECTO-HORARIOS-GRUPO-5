@@ -5,7 +5,7 @@ from Clases.Eventos import Eventos
 from .Componentes.BotonRedondeado import BotonRedondeado
 from .Componentes.TarjetaRedondeada import TarjetaRedondeada
 from .Componentes.FigurasSuaves import crearFiguraSuave
-from Persistencia import GestorUsuario
+from Persistencia import GestorUsuario, GestorLog
 from Clases.Administrador import Administrador
 
 class CampoEntradaRedondeado(tk.Canvas):
@@ -923,7 +923,101 @@ class InterfazAdmin:
 
     # Logs
     def mostrarLogs(self):
-        self.mostrarSeccion("Logs")
+        self.limpiarContenido()
+        self.tituloSeccion.config(text="Logs")
+
+        tk.Label(
+            self.contenido,
+            text="Registro de actividad",
+            font=("Segoe UI Semibold", 24, "bold"),
+            bg=self.fondo,
+            fg=self.texto
+        ).pack(anchor="w")
+
+        logs = list(reversed(GestorLog.cargar()))
+
+        tk.Label(
+            self.contenido,
+            text=f"{len(logs)} eventos registrados. Los más recientes aparecen primero.",
+            font=("Segoe UI", 12),
+            bg=self.fondo,
+            fg=self.textoSecundario
+        ).pack(anchor="w", pady=(5, 15))
+
+        tk.Button(
+            self.contenido,
+            text="Actualizar",
+            command=self.mostrarLogs,
+            bg=self.verdeClaro,
+            fg=self.blanco,
+            activebackground=self.verdeOscuro,
+            activeforeground=self.blanco,
+            relief="flat",
+            bd=0,
+            cursor="hand2",
+            padx=18,
+            pady=6
+        ).pack(anchor="e", pady=(0, 10))
+
+        if not logs:
+            tk.Label(
+                self.contenido,
+                text="Todavía no hay actividad registrada.",
+                font=("Segoe UI", 12),
+                bg=self.fondo,
+                fg=self.textoSecundario
+            ).pack(anchor="w", pady=20)
+            return
+
+        estilo = ttk.Style()
+        estilo.configure("Logs.Treeview", rowheight=30, font=("Segoe UI", 10))
+        estilo.configure("Logs.Treeview.Heading", font=("Segoe UI Semibold", 10))
+
+        marco = tk.Frame(
+            self.contenido,
+            bg=self.blanco,
+            highlightbackground=self.borde,
+            highlightthickness=1
+        )
+        marco.pack(fill="both", expand=True)
+
+        columnas = ("fecha", "usuario", "rol", "accion", "detalle")
+        encabezados = ("Fecha", "Usuario", "Rol", "Acción", "Detalle")
+        anchos = (150, 120, 120, 170, 320)
+
+        tabla = ttk.Treeview(
+            marco,
+            columns=columnas,
+            show="headings",
+            style="Logs.Treeview"
+        )
+
+        for col, texto, ancho in zip(columnas, encabezados, anchos):
+            tabla.heading(col, text=texto)
+            tabla.column(col, width=ancho, minwidth=80, anchor="w")
+
+        barra = ttk.Scrollbar(marco, orient="vertical", command=tabla.yview)
+        tabla.configure(yscrollcommand=barra.set)
+        barra.pack(side="right", fill="y")
+        tabla.pack(side="left", fill="both", expand=True)
+
+        tabla.tag_configure("peligro", foreground=self.rojo)
+
+        for log in logs:
+            accion = log.get("accion", "")
+            peligro = "Eliminar" in accion or "fallido" in accion.lower()
+            tabla.insert(
+                "",
+                "end",
+                values=(
+                    log.get("fecha", ""),
+                    log.get("usuario", ""),
+                    log.get("rol", ""),
+                    accion,
+                    log.get("detalle", "")
+                ),
+                tags=("peligro",) if peligro else ()
+            )
 
     def cerrarSesion(self):
         respuesta = messagebox.askyesno(
