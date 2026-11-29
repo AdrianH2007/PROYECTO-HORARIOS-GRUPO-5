@@ -1,6 +1,12 @@
 import tkinter as tk
 from Interfaces.InterfazLogin import InterfazLogin
 from Interfaces.InterfazCoordinador import InterfazCoordinador
+from Clases.Usuario import FabricaCuentas
+from Clases.Administrador import Administrador
+from Clases.coordinador import CoordinadorAcademico
+
+FabricaCuentas.registrar("administrador", Administrador, "usuario_admin", atajo=1)
+FabricaCuentas.registrar("coordinador", CoordinadorAcademico, "usuario_coord", atajo=2)
 
 
 def iniciar_aplicacion():
