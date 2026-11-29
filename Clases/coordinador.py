@@ -15,20 +15,10 @@ class CoordinadorAcademico(Usuario.Usuario):
         super().__init__(usuario, contrasena, rol="Coordinador")
         self.gestor = GestorHorario(self.usuario)
 
-    def iniciarSesion(self, contrasena=None):
-        if self.estado != "Activo":
-            print("El usuario coordinador está inactivo.")
-            return False
-        if contrasena is not None and contrasena != self.contrasena:
-            print("Contraseña incorrecta.")
-            return False
-
-        self.sesionActiva = True
+    def _alIniciarSesion(self):
         GestorAcademico.cargarInstancias()
         GestorAula.cargarInstancias()
         self.gestor.cargarHorarios()
-        print(f"Sesión iniciada correctamente como Coordinador ({self.nombreUsuario}).")
-        return True
 
     def cerrarSesion(self):
         self.sesionActiva = False
