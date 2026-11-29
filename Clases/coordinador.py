@@ -1134,6 +1134,50 @@ class CoordinadorAcademico(Usuario.Usuario):
         print("Horario modificado correctamente.")
         return horario_encontrado
 
+    # ---------------- APOYO PARA LA INTERFAZ GRÁFICA ----------------
+
+    @staticmethod
+    def nombreHorarioDe(h):
+        return h.get("nombreHorario") or (
+            f"Horario {h.get('periodo')}" if h.get("periodo") else "Horario General"
+        )
+
+    def obtenerNombresHorarios(self):
+        nombres = []
+        for lista in self.gestor.horarios.values():
+            for h in lista:
+                nom = self.nombreHorarioDe(h)
+                if nom not in nombres:
+                    nombres.append(nom)
+        return nombres
+
+    def renombrarHorario(self, nombreActual, nombreNuevo):
+        """Edita el nombre de un horario (opción 1 del menú de modificar). Devuelve (exito, mensaje)."""
+        if not self._requiereSesion():
+            return False, "Debe iniciar sesión como Coordinador."
+
+        nombreNuevo = str(nombreNuevo).strip()
+        if not nombreNuevo:
+            return False, "El nombre no puede estar vacío."
+
+        if nombreNuevo != nombreActual and any(
+            n.lower() == nombreNuevo.lower() for n in self.obtenerNombresHorarios()
+        ):
+            return False, "Ya existe otro horario con ese nombre."
+
+        actualizados = 0
+        for lista in self.gestor.horarios.values():
+            for h in lista:
+                if self.nombreHorarioDe(h) == nombreActual:
+                    h["nombreHorario"] = nombreNuevo
+                    actualizados += 1
+
+        if actualizados == 0:
+            return False, "No se encontró el horario."
+
+        self.gestor.guardarHorarios()
+        return True, f"Nombre del horario actualizado a '{nombreNuevo}'."
+
     def eliminarHorario(self, idHorario=None):
         if not self._requiereSesion():
             return False

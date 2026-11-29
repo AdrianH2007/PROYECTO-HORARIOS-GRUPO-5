@@ -183,23 +183,6 @@
                     "nombreHorario": "2027-1"
                 },
                 {
-                    "id": "23",
-                    "nombreHorario": "Horario 2026-1",
-                    "periodo": "2026-1",
-                    "curso": "Software 3ro A",
-                    "carrera": "Software",
-                    "asignatura": "",
-                    "docente": "",
-                    "aula": "",
-                    "tipoAula": "teorica",
-                    "semestre": "3",
-                    "nivel": "3",
-                    "paralelo": "A",
-                    "horaInicio": "",
-                    "horaFin": "",
-                    "estado": "libre"
-                },
-                {
                     "id": "20",
                     "nombreHorario": "2027-1",
                     "periodo": "2026-2",
@@ -214,6 +197,23 @@
                     "paralelo": "B",
                     "horaInicio": "13:00",
                     "horaFin": "15:00",
+                    "estado": "editado"
+                },
+                {
+                    "id": "23",
+                    "nombreHorario": "Horario 2026-1",
+                    "periodo": "2026-1",
+                    "curso": "Software 3ro A",
+                    "carrera": "Software",
+                    "asignatura": "Catedra Alfaro",
+                    "docente": "Dra. Carmen Cedeño",
+                    "aula": "204",
+                    "tipoAula": "teorica",
+                    "semestre": "3",
+                    "nivel": "3",
+                    "paralelo": "A",
+                    "horaInicio": "11:00",
+                    "horaFin": "13:00",
                     "estado": "editado"
                 }
             ],

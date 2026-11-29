@@ -401,6 +401,166 @@ class Horario:
             f"| Curso: {curso_txt} | {self.estado}"
         )
 
+    # ------------------------------------------------------------------
+    # Operaciones sin consola (las usa la interfaz gráfica).
+    # Aplican las mismas reglas de editar(), pero devuelven (exito, mensaje).
+    # ------------------------------------------------------------------
+
+    @property
+    def esLibre(self):
+        return self.estado == "libre" or not self.nombreAsignatura
+
+    def _aplicarCambios(self, copia):
+        if copia.estado != "libre":
+            mensaje = copia.detectarCruce()
+            if mensaje:
+                return False, f"{mensaje}\nNo se guardaron los cambios debido al cruce detectado."
+
+        diaAnterior = self.dia
+        self.__dict__.update(copia.__dict__)
+        if self.estado != "libre" or self.nombreAsignatura:
+            self.estado = "editado"
+        self._guardar(diaAnterior)
+        return True, "Se realizaron los cambios correctamente."
+
+    def cambiarAsignatura(self, asignatura, docente=None, jornada=None, aula=None):
+        copia = self._copiar()
+
+        if asignatura.requierePractica and copia.aula and copia.aula.tipo != "practica":
+            return False, (
+                f"No se puede asignar: '{asignatura.nombre}' requiere un aula práctica, "
+                f"pero el aula actual '{copia.aula.nombre}' es teórica. Cambie primero el aula."
+            )
+
+        if docente is None:
+            return False, "Seleccione un docente para la asignatura."
+
+        copia.asignatura = asignatura
+        copia.docente = docente
+
+        # Si el bloque estaba libre (sin jornada), hay que elegir una jornada
+        if not copia.jornada or not copia.horaInicio:
+            if jornada is None:
+                return False, "Seleccione una jornada académica."
+            copia.jornada = jornada
+
+        # Si el bloque estaba libre (sin aula), hay que elegir un aula
+        if not copia.aula or not copia.nombreAula:
+            if aula is None:
+                return False, "Seleccione un aula para este bloque."
+            if asignatura.requierePractica and aula.tipo != "practica":
+                return False, f"'{asignatura.nombre}' requiere un aula práctica."
+            if copia.curso and not aula.verificarCapacidad(copia.curso.cantidadEstudiantes):
+                return False, (
+                    f"El aula '{aula.nombre}' no tiene capacidad suficiente para "
+                    f"{copia.curso.cantidadEstudiantes} estudiantes."
+                )
+            copia.aula = aula
+
+        copia.estado = "editado"
+        return self._aplicarCambios(copia)
+
+    def cambiarAula(self, aula):
+        if self.esLibre:
+            return False, "Este día no tiene clases. Use 'Cambiar asignatura' para asignar una."
+
+        if (
+            hasattr(self.asignatura, "requierePractica")
+            and self.asignatura.requierePractica
+            and aula.tipo != "practica"
+        ):
+            return False, f"No se puede asignar: '{self.nombreAsignatura}' requiere un aula práctica."
+
+        if self.curso and not aula.verificarCapacidad(self.curso.cantidadEstudiantes):
+            return False, (
+                f"No se puede asignar: el aula '{aula.nombre}' no tiene capacidad suficiente para "
+                f"{self.curso.cantidadEstudiantes} estudiantes."
+            )
+
+        copia = self._copiar()
+        copia.aula = aula
+        return self._aplicarCambios(copia)
+
+    def cambiarDia(self, dia):
+        if self.esLibre:
+            return False, "Este día no tiene clases. Use 'Reordenar' para mover una clase a este día."
+
+        nuevoDia = self._normalizarDia(dia) if dia else None
+        if nuevoDia is None:
+            return False, "Día no válido."
+        if nuevoDia == self.dia:
+            return False, "El bloque ya se encuentra en ese día."
+
+        copia = self._copiar()
+        copia.dia = nuevoDia
+
+        mensaje = copia.detectarCruce()
+        if mensaje:
+            return False, f"{mensaje}\nNo se guardaron los cambios debido al cruce detectado."
+
+        # Si en el día destino había un bloque 'libre' del mismo horario/curso, intercambia sus días
+        datos = self._leerArchivo()
+        info = datos.get(self.coordinador, {})
+        for item in info.get("horarios", {}).get(copia.dia, []):
+            item_nom = item.get("nombreHorario") or (
+                f"Horario {item.get('periodo')}" if item.get("periodo") else "Horario General"
+            )
+            if (
+                item.get("estado") == "libre"
+                and item_nom == self.nombreHorario
+                and item.get("curso", "") == self.nombreCurso
+            ):
+                libre_obj = Horario.desdeDiccionario(item, self.coordinador, copia.dia)
+                libre_obj.dia = self.dia
+                libre_obj._guardar(diaAnterior=copia.dia)
+                break
+
+        diaAnterior = self.dia
+        self.__dict__.update(copia.__dict__)
+        self.estado = "editado"
+        self._guardar(diaAnterior)
+        return True, "Se realizaron los cambios correctamente."
+
+    def reordenarCon(self, otro):
+        if otro is None or otro.id == self.id:
+            return False, "Seleccione otro bloque para reordenar."
+
+        copia_self = self._copiar()
+        copia_otro = otro._copiar()
+
+        # Si uno es libre y el otro tiene clase, la clase pasa al día del bloque libre conservando sus horas
+        if copia_self.estado != "libre" and copia_otro.estado == "libre":
+            copia_self.dia, copia_otro.dia = otro.dia, self.dia
+        elif copia_self.estado == "libre" and copia_otro.estado != "libre":
+            copia_self.dia, copia_otro.dia = otro.dia, self.dia
+        else:
+            copia_self.dia, copia_otro.dia = otro.dia, self.dia
+            copia_self.jornada, copia_otro.jornada = otro.jornada, self.jornada
+
+        excluir = {self.id, otro.id}
+        for copia in (copia_self, copia_otro):
+            if copia.estado != "libre":
+                mensaje = copia.detectarCruce(excluirIds=excluir)
+                if mensaje:
+                    return False, (
+                        f"{mensaje}\nNo se pudo reordenar porque genera un cruce de docente, aula o curso."
+                    )
+
+        dia_self_ant = self.dia
+        dia_otro_ant = otro.dia
+
+        self.__dict__.update(copia_self.__dict__)
+        if self.estado != "libre":
+            self.estado = "editado"
+        self._guardar(dia_self_ant)
+
+        otro.__dict__.update(copia_otro.__dict__)
+        if otro.estado != "libre":
+            otro.estado = "editado"
+        otro._guardar(dia_otro_ant)
+
+        return True, f"Bloques [{self.id}] y [{otro.id}] reordenados correctamente."
+
     def borrar(self):
         datos = self._leerArchivo()
         info = datos.get(self.coordinador, {"horarios": {}, "eliminados": []})
@@ -411,13 +571,14 @@ class Horario:
         self._escribirArchivo(datos)
         print("Se eliminó el horario correctamente.")
 
-    def hayCruce(self, excluirIds=None):
+    def detectarCruce(self, excluirIds=None):
+        """Devuelve el mensaje del primer cruce detectado, o None si no hay ninguno."""
         if self.estado == "libre" or not self.horaInicio or not self.horaFin:
-            return False
+            return None
         inicio = self._aMinutos(self.horaInicio)
         fin = self._aMinutos(self.horaFin)
         if inicio < 0 or fin < 0:
-            return False
+            return None
         datos = self._leerArchivo()
         excluidos = {str(i) for i in excluirIds} if excluirIds else {self.id}
 
@@ -441,35 +602,38 @@ class Horario:
 
                 # Evita repetir la misma asignatura dos veces el mismo día en el mismo curso
                 if mismo_curso and self.nombreAsignatura and asig_existente.lower() == self.nombreAsignatura.lower():
-                    print(
-                        f"\n[CRUCE DETECTADO] El curso '{curso_existente}' ya tiene '{asig_existente}' "
+                    return (
+                        f"[CRUCE DETECTADO] El curso '{curso_existente}' ya tiene '{asig_existente}' "
                         f"el día {self.dia} ({h['horaInicio']}-{h['horaFin']}, ID:{h['id']})."
                     )
-                    return True
 
                 if not (inicio < self._aMinutos(h["horaFin"]) and self._aMinutos(h["horaInicio"]) < fin):
                     continue
 
                 if self.nombreDocente and h.get("docente") == self.nombreDocente:
-                    print(
-                        f"\n[CRUCE DE DOCENTE] {h['docente']} ya dicta '{asig_existente}' "
+                    return (
+                        f"[CRUCE DE DOCENTE] {h['docente']} ya dicta '{asig_existente}' "
                         f"el {self.dia} de {h['horaInicio']} a {h['horaFin']} en '{curso_existente}' (ID:{h['id']})."
                     )
-                    return True
 
                 if self.nombreAula and h.get("aula") == self.nombreAula:
-                    print(
-                        f"\n[CRUCE DE AULA] El aula '{h['aula']}' ya está ocupada el {self.dia} "
+                    return (
+                        f"[CRUCE DE AULA] El aula '{h['aula']}' ya está ocupada el {self.dia} "
                         f"de {h['horaInicio']} a {h['horaFin']} por '{curso_existente}' con '{asig_existente}' (ID:{h['id']})."
                     )
-                    return True
 
                 if mismo_curso:
-                    print(
-                        f"\n[CRUCE DE CURSO] '{curso_existente}' ya tiene clase de '{asig_existente}' "
+                    return (
+                        f"[CRUCE DE CURSO] '{curso_existente}' ya tiene clase de '{asig_existente}' "
                         f"el {self.dia} de {h['horaInicio']} a {h['horaFin']} (ID:{h['id']})."
                     )
-                    return True
+        return None
+
+    def hayCruce(self, excluirIds=None):
+        mensaje = self.detectarCruce(excluirIds)
+        if mensaje:
+            print(f"\n{mensaje}")
+            return True
         return False
 
     def aDiccionario(self):
