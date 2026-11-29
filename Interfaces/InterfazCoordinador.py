@@ -8,6 +8,7 @@ from .Componentes.FigurasSuaves import crearFiguraSuave
 from .InterfazDatosAcademicos import InterfazDatosAcademicos
 from .InterfazGenerarHorarios import InterfazGenerarHorarios
 from .InterfazVisualizarHorarios import InterfazVisualizarHorarios
+from .InterfazModificarHorarios import InterfazModificarHorarios
 
 class InterfazCoordinador:
 
@@ -365,7 +366,12 @@ class InterfazCoordinador:
         )
 
     def mostrarModificar(self):
-        self.mostrarSeccion("Modificar horarios")
+        self.limpiarContenido()
+        self.tituloSeccion.config(text="Modificar horarios")
+        self.interfazModificarHorarios = InterfazModificarHorarios(
+            self.contenido,
+            self.coordinador
+        )
 
     def mostrarEliminar(self):
         self.mostrarSeccion("Eliminar horarios")
