@@ -10,6 +10,7 @@ from .InterfazGenerarHorarios import InterfazGenerarHorarios
 from .InterfazVisualizarHorarios import InterfazVisualizarHorarios
 from .InterfazModificarHorarios import InterfazModificarHorarios
 from .InterfazEliminarHorarios import InterfazEliminarHorarios
+from .InterfazRecuperarHorarios import InterfazRecuperarHorarios
 
 class InterfazCoordinador:
 
@@ -383,7 +384,12 @@ class InterfazCoordinador:
         )
 
     def mostrarRecuperar(self):
-        self.mostrarSeccion("Recuperar horarios")
+        self.limpiarContenido()
+        self.tituloSeccion.config(text="Recuperar horarios")
+        self.interfazRecuperarHorarios = InterfazRecuperarHorarios(
+            self.contenido,
+            self.coordinador
+        )
 
     def cerrarSesion(self):
         respuesta = messagebox.askyesno(
