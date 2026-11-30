@@ -9,6 +9,7 @@ from .InterfazDatosAcademicos import InterfazDatosAcademicos
 from .InterfazGenerarHorarios import InterfazGenerarHorarios
 from .InterfazVisualizarHorarios import InterfazVisualizarHorarios
 from .InterfazModificarHorarios import InterfazModificarHorarios
+from .InterfazEliminarHorarios import InterfazEliminarHorarios
 
 class InterfazCoordinador:
 
@@ -374,7 +375,12 @@ class InterfazCoordinador:
         )
 
     def mostrarEliminar(self):
-        self.mostrarSeccion("Eliminar horarios")
+        self.limpiarContenido()
+        self.tituloSeccion.config(text="Eliminar horarios")
+        self.interfazEliminarHorarios = InterfazEliminarHorarios(
+            self.contenido,
+            self.coordinador
+        )
 
     def mostrarRecuperar(self):
         self.mostrarSeccion("Recuperar horarios")
