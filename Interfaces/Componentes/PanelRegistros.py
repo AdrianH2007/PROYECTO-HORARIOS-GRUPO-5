@@ -131,13 +131,15 @@ class PanelRegistros(tk.Frame):
             fg=self.texto
         ).pack(side="left")
 
-        self.crearBotonAccion(
-            encabezado,
-            texto=textoRegistrar,
-            comando=comandoRegistrar,
-            ancho=180,
-            principal=True
-        )
+        if textoRegistrar is not None and comandoRegistrar is not None:
+
+            self.crearBotonAccion(
+                encabezado,
+                texto=textoRegistrar,
+                comando=comandoRegistrar,
+                ancho=180,
+                principal=True
+            )
 
         if comandoEditar is not None:
 

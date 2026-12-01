@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 
 from Clases.Eventos import Eventos
+from Persistencia import GestorAcademico
 from .Componentes.BotonRedondeado import BotonRedondeado
 from .Componentes.TarjetaRedondeada import TarjetaRedondeada
 from .Componentes.FigurasSuaves import crearFiguraSuave
@@ -239,9 +240,11 @@ class InterfazCoordinador:
 
         contenedorTarjetas.pack(fill="x")
 
-        self.crearTarjeta(contenedorTarjetas, "Carreras", "—")
-        self.crearTarjeta(contenedorTarjetas, "Asignaturas", "—")
-        self.crearTarjeta(contenedorTarjetas, "Horarios", "—")
+        totalCarreras, totalAsignaturas, totalHorarios = self.obtenerTotales()
+
+        self.crearTarjeta(contenedorTarjetas, "Carreras", str(totalCarreras))
+        self.crearTarjeta(contenedorTarjetas, "Asignaturas", str(totalAsignaturas))
+        self.crearTarjeta(contenedorTarjetas, "Horarios", str(totalHorarios))
 
         tk.Label(
             self.contenido,
@@ -265,6 +268,34 @@ class InterfazCoordinador:
             "Consultar horarios",
             self.mostrarHorarios
         )
+
+    def obtenerTotales(self):
+        """Devuelve (carreras, asignaturas, horarios) registrados."""
+
+        carreras = GestorAcademico.cargarCarreras()
+
+        totalAsignaturas = sum(
+            len(datos.get("asignaturas", []))
+            for datos in carreras.values()
+        )
+
+        horarios = set()
+
+        if self.coordinador is not None:
+
+            self.coordinador.gestor.cargarHorarios()
+
+            for lista in self.coordinador.gestor.horarios.values():
+                for h in lista:
+                    tieneClase = (
+                        h.get("estado") != "libre"
+                        and (h.get("asignatura") or h.get("materia"))
+                    )
+
+                    if tieneClase:
+                        horarios.add(self.coordinador.nombreHorarioDe(h))
+
+        return len(carreras), totalAsignaturas, len(horarios)
 
     def crearTarjeta(self, contenedor, titulo, cantidad):
 

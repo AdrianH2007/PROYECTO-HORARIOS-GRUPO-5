@@ -913,9 +913,9 @@ class InterfazDatosAcademicos:
             self.panelPestana,
             tituloResumen="CURSOS REGISTRADOS",
             tituloTabla="Resumen de carreras",
-            textoRegistrar="Ver cursos",
+            textoRegistrar=None,
             encabezados=encabezados,
-            comandoRegistrar=self.seleccionarCarrera,
+            comandoRegistrar=None,
             nombreEstilo="ResumenCursos"
         )
 
@@ -1897,9 +1897,9 @@ class InterfazDatosAcademicos:
             self.panelPestana,
             tituloResumen="ASIGNATURAS REGISTRADAS",
             tituloTabla="Resumen de carreras",
-            textoRegistrar="Ver asignaturas",
+            textoRegistrar=None,
             encabezados=encabezados,
-            comandoRegistrar=self.seleccionarCarreraAsignaturas,
+            comandoRegistrar=None,
             nombreEstilo="ResumenAsignaturas"
         )
 
